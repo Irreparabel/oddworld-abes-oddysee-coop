@@ -2,11 +2,11 @@
 
 # Oddworld: Abe's Oddysee – Online Co-op
 
-**Two Abes. Two PCs. One adventure.**
+**Two Abes. Two PCs. One adventure. And 12 new outfits.**
 
 A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.I.V.E.](https://github.com/AliveTeam/alive_reversing)
 
-### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
+### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#12-skins) · [Chant effects](#5-chant-effects) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
 
 ![Two players in two different screens](docs/media/abecoop.gif)
 
@@ -21,18 +21,59 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 
 ## Make your own Abe
 
-> In the test builds since number 10. It has had little in-game testing so far.
-
-When you start a new game, each player gives their Abe a **name** and picks a **skin colour** and **pants colour** from 27 options. Online, you see the other player's choice live, and the game starts once both are ready.
+When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. Online, you see the other player's choice live, and the game starts once both are ready.
 
 <p align="center">
-  <img src="docs/media/charakter-erstellung.png" width="49%" alt="Character creation: two Abes with name and colour selection">
+  <img src="docs/media/charakter-erstellung-v2.png" width="49%" alt="Character creation with the tabs for skin colour, pants, figure and chant">
   <img src="docs/media/namen-im-spiel-v2.png" width="49%" alt="Two differently coloured Abes with their names in the level">
 </p>
 
-<p align="center"><i>Left: character creation. Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
+<p align="center"><i>Left: character creation (in German). Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-<p align="center"><i>The screen is currently in German.</i></p>
+### 12 skins
+
+The classic Abe comes in 27 skin and pants colours. Or pick one of these under **FIGUR**:
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top"><img src="docs/media/skins/abe.gif" width="86" alt="Abe walking"><br><b>Abe</b><br><sub>ABE</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/skeleton.gif" width="86" alt="Bone ghost walking"><br><b>Bone ghost</b><br><sub>KNOCHEN</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/slig.gif" width="86" alt="Slig disguise walking"><br><b>Slig disguise</b><br><sub>SLIG</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/glukkon.gif" width="86" alt="Glukkon boss walking"><br><b>Glukkon boss</b><br><sub>GLUKKON</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/scrab.gif" width="86" alt="Scrab hunter walking"><br><b>Scrab hunter</b><br><sub>SCRAB</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/beekeeper.gif" width="86" alt="Beekeeper walking"><br><b>Beekeeper</b><br><sub>IMKER</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/diver.gif" width="86" alt="Deep-sea diver walking"><br><b>Deep-sea diver</b><br><sub>TAUCHER</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/media/skins/paramite.gif" width="86" alt="Paramite stalker walking"><br><b>Paramite stalker</b><br><sub>PARAMIT</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/butcher.gif" width="86" alt="RuptureFarms butcher walking"><br><b>RuptureFarms butcher</b><br><sub>METZGER</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/moth.gif" width="86" alt="Moon moth walking"><br><b>Moon moth</b><br><sub>MOTTE</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/ember.gif" width="86" alt="Ember walking"><br><b>Ember</b><br><sub>GLUT</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/dartfrog.gif" width="86" alt="Poison dart frog walking"><br><b>Poison dart frog</b><br><sub>PFEILGIFT</sub></td>
+    <td align="center" valign="top"><img src="docs/media/skins/patchwork.gif" width="86" alt="Patchwork walking"><br><b>Patchwork</b><br><sub>FLICKEN</sub></td>
+  </tr>
+</table>
+
+### 5 chant effects
+
+Each player has their own, under **CHANT**. They only change the look: possessing a Slig works and takes exactly as long as in the original.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/original.gif" width="100%" alt="Chant effect: Original"><br><b>Original</b> <sub>ORIGINAL</sub><br>The sparks you know.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/birds.gif" width="100%" alt="Chant effect: Ghost birds"><br><b>Ghost birds</b> <sub>VOEGEL</sub><br>Birds of light swarm around Abe and dive at the Slig.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/hands.gif" width="100%" alt="Chant effect: Ghost hands"><br><b>Ghost hands</b> <sub>HAENDE</sub><br>Mudokon hands rise from the ground and grab the Slig.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/sound.gif" width="100%" alt="Chant effect: Primal sound"><br><b>Primal sound</b> <sub>URKLANG</sub><br>Rock-art spirals that roll over to the Slig as sound waves.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/puppet.gif" width="100%" alt="Chant effect: Puppet"><br><b>Puppet</b> <sub>PUPPE</sub><br>Threads weave a control bar, then the Slig dances on it.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/shrykull.gif" width="100%" alt="Chant effect: Shrykull's wrath"><br><b>Shrykull's wrath</b> <sub>SHRYKULL</sub><br>It gets dark, the Shrykull appears and lightning strikes.</td>
+  </tr>
+</table>
+
+<p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
+
+> Skins and chant effects are new in test build 12 and have had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
 
 ---
 
