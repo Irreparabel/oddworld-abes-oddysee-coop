@@ -86,4 +86,9 @@ u32 SYS_GetTicks();
 #if USE_SDL3
 union SDL_Event;
 extern bool (*gSysEventHook)(const SDL_Event&);
+
+// COOP: zeichnet direkt vor dem Ausgeben ueber das Spielbild (Namen ueber den Abes); picture = dessen Flaeche.
+struct SDL_Renderer;
+struct SDL_FRect;
+extern void (*gSysPresentHook)(SDL_Renderer*, const SDL_FRect& picture);
 #endif

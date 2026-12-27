@@ -137,4 +137,5 @@ void Sys_Main_Common()
 
 #if USE_SDL3
 bool (*gSysEventHook)(const SDL_Event&) = nullptr;
+void (*gSysPresentHook)(SDL_Renderer*, const SDL_FRect&) = nullptr;
 #endif

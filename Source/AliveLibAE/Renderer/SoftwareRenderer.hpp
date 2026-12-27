@@ -40,6 +40,7 @@ private:
     void DrawPoly(PrimAny& any);
 
     SDL_Texture* mBackBufferTexture = nullptr;
+    SDL_FRect mPicture = {};
     SDL_Renderer* mRenderer = nullptr;
 
     s32 mLastH = 0;

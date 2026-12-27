@@ -3,6 +3,7 @@
 #include "PsxRender.hpp"
 #include "Psx.hpp"
 #include "VRam.hpp"
+#include "../../AliveLibCommon/Sys_common.hpp"
 
 void SoftwareRenderer::Destroy()
 {
@@ -61,6 +62,13 @@ void SoftwareRenderer::PalSetData(const IRenderer::PalRecord& record, const u8* 
 
 void SoftwareRenderer::EndFrame()
 {
+    if (gSysPresentHook)
+    {
+        s32 w = 0, h = 0;
+        SDL_GetCurrentRenderOutputSize(mRenderer, &w, &h);
+        const SDL_FRect full = {0.0f, 0.0f, static_cast<float>(w), static_cast<float>(h)};
+        gSysPresentHook(mRenderer, mPicture.w > 0.0f ? mPicture : full);
+    }
     SDL_RenderPresent(mRenderer);
     mFrameStarted = false;
 }
@@ -79,6 +87,7 @@ void SoftwareRenderer::BltBackBuffer(const SDL_Rect* pCopyRect, const SDL_Rect* 
     {
         SDL_RectToFRect(pDst, &fDst);
     }
+    mPicture = fDst; // leer = ganzes Fenster
 
     SDL_RenderTexture(
         mRenderer,

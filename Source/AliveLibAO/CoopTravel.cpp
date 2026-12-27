@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 // COOP: Abfrage beim Abschnittswechsel im Spiel, siehe CoopTravel.hpp.
 #include "CoopTravel.hpp"
+#include "CoopNameTags.hpp"
 
 #include <cstring>
 
@@ -1264,43 +1265,38 @@ s32 DrawLine(PrimHeader** ppOt, const char* text, s16 y, u8 r, u8 g, u8 b, s32 p
 
 namespace {
 
-// Name ueber jedem Abe, der in diesem Bild zu sehen ist. Liefert den naechsten freien Polygonplatz.
-s32 DrawNameTags(PrimHeader** ppOt)
+// Name ueber jedem Abe, der in diesem Bild zu sehen ist. Gezeichnet wird in CoopNameTags.
+void AddNameTags()
 {
-    s32 polyOffset = 0;
+    CoopNameTagsBegin();
     for (u32 slot = 0; slot < kMaxCoopPlayers; ++slot)
     {
         Abe* pHero = static_cast<Abe*>(Coop().mPlayers.HeroAt(slot));
         if (!pHero || !pHero->field_10_anim.field_4_flags.Get(AnimFlags::eBit3_Render)
             || pHero->field_FC_current_motion == eAbeMotions::Motion_15_Null_42A210
             || gMap_507BA8.field_2_current_path != pHero->field_B0_path_number
-            || gMap_507BA8.field_0_current_level != pHero->field_B2_lvl_number || !PromptFont())
+            || gMap_507BA8.field_0_current_level != pHero->field_B2_lvl_number)
         {
             continue;
         }
-        const Netplay::AbeProfile& profile = CoopProfile(slot);
-        const FP scale = FP_FromDouble(0.5) * pHero->field_BC_sprite_scale + FP_FromDouble(0.5); // kleiner als 1 wird duenn
         const s32 x = FP_GetExponent(pHero->field_A8_xpos + FP_FromInteger(pScreenManager_4FF7C8->field_14_xpos + pHero->field_CA_xOffset) - pScreenManager_4FF7C8->field_10_pCamPos->field_0_x);
         const s32 y = FP_GetExponent(pHero->field_AC_ypos + FP_FromInteger(pScreenManager_4FF7C8->field_16_ypos + pHero->field_C8_yOffset) - pScreenManager_4FF7C8->field_10_pCamPos->field_4_y
-                                     - FP_FromInteger(78) * pHero->field_BC_sprite_scale);
+                                     - FP_FromInteger(55) * pHero->field_BC_sprite_scale);
         const s32 feet = FP_GetExponent(pHero->field_AC_ypos - pScreenManager_4FF7C8->field_10_pCamPos->field_4_y) + pScreenManager_4FF7C8->field_16_ypos;
         if (x < 0 || x > 368 || feet < 0 || feet > 260) // nicht in diesem Bild
         {
             continue;
         }
-        const s32 width = FP_GetExponent(FP_FromInteger(static_cast<s32>(sPromptFont.MeasureWidth_41C2B0(profile.name.c_str()))) * scale);
-        const Netplay::Rgb c = Netplay::NameColor(profile.skin);
-        polyOffset = sPromptFont.DrawString_41C360(ppOt, profile.name.c_str(), static_cast<s16>(x - width / 2), static_cast<s16>(y), TPageAbr::eBlend_0, 0, 0,
-                                                   Layer::eLayer_Menu_41, static_cast<u8>(c.r / 2), static_cast<u8>(c.g / 2), static_cast<u8>(c.b / 2), polyOffset, scale, 640, 0);
+        const float size = 0.5f + 0.5f * static_cast<float>(FP_GetDouble(pHero->field_BC_sprite_scale));
+        CoopNameTagsAdd(CoopProfile(slot), x, y, size);
     }
-    return polyOffset;
 }
 
 } // namespace
 
 void CoopDrawTravelPrompt(PrimHeader** ppOt)
 {
-    const s32 afterTags = DrawNameTags(ppOt);
+    AddNameTags();
     if (!CoopFreeRoam())
     {
         return;
@@ -1334,7 +1330,7 @@ void CoopDrawTravelPrompt(PrimHeader** ppOt)
     {
         return;
     }
-    s32 polyOffset = DrawLine(ppOt, line1, 190, 127, 127, 127, afterTags);
+    s32 polyOffset = DrawLine(ppOt, line1, 190, 127, 127, 127, 0);
     if (line2 && polyOffset < kPromptMaxChars - static_cast<s32>(std::strlen(line2)))
     {
         DrawLine(ppOt, line2, 210, 127, 127, 80, polyOffset);
