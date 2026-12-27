@@ -44,6 +44,7 @@
 #include "CoopNetplay.hpp"
 #include "CoopCells.hpp"
 #include "CoopView.hpp"
+#include "CoopChant.hpp"
 #include "CoopTravel.hpp"
 #endif
 
@@ -613,6 +614,7 @@ EXPORT void CC Game_Loop_437630()
         CoopUpdateView();
         {
         CoopViewRenderScope coopView;
+        CoopChantBeginDraw(); // COOP: gewaehlter Chant-Effekt, nur Anzeige
 #endif
 
         GetGameAutoPlayer().SyncPoint(SyncPoints::DrawAllStart);
@@ -637,6 +639,7 @@ EXPORT void CC Game_Loop_437630()
         GetGameAutoPlayer().SyncPoint(SyncPoints::DrawAllEnd);
 
 #if NETPLAY_COOP
+        CoopChantEndDraw(ppOt);
         CoopDrawTravelPrompt(ppOt); // COOP: Task 11, Text der Abfrage fuer den lokalen Slot (nur Anzeige)
 #endif
         DebugFont_Flush_487F50();

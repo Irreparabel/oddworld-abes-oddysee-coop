@@ -520,6 +520,8 @@ public:
         std::memcpy(msg.name.data(), profile.name.data(), std::min(profile.name.size(), msg.name.size()));
         msg.skin = profile.skin;
         msg.cloth = profile.cloth;
+        msg.figure = profile.figure;
+        msg.chant = profile.chant;
         msg.ready = ready ? 1 : 0;
         mNet->Send(msg); // ohne Verbindung ohne Wirkung
     }
@@ -530,7 +532,9 @@ public:
         const Netplay::AbeProfile profile{
             Netplay::CleanName(std::string(msg.name.begin(), end)),
             static_cast<u8>(msg.skin < Netplay::kColorCount ? msg.skin : 0),
-            static_cast<u8>(msg.cloth < Netplay::kColorCount ? msg.cloth : 0)};
+            static_cast<u8>(msg.cloth < Netplay::kColorCount ? msg.cloth : 0),
+            static_cast<u8>(msg.figure < Netplay::kFigureCount ? msg.figure : 0),
+            static_cast<u8>(msg.chant < Netplay::kChantCount ? msg.chant : 0)};
         CoopSetPartnerProfile(profile, msg.ready != 0);
     }
 

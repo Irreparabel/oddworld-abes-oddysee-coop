@@ -3,7 +3,8 @@
 ## Charakter-Erstellung
 
 Bei "Neues Spiel" (Coop-Build) kommt zuerst "Wer bist du?": jeder gibt seinem Abe einen Namen
-(max. 12 Zeichen) und waehlt Haut- und Hosenfarbe. Der Name steht im Spiel ueber der Figur.
+(max. 12 Zeichen) und waehlt Haut- und Hosenfarbe oder unter FIGUR einen Skin. Der Name steht im
+Spiel ueber der Figur.
 
 | Aktion | Tastatur | Gamepad | Maus |
 | --- | --- | --- | --- |
@@ -15,7 +16,15 @@ Bei "Neues Spiel" (Coop-Build) kommt zuerst "Wer bist du?": jeder gibt seinem Ab
 
 Im Netzwerkspiel bedient jeder nur seine Spalte; es geht los, wenn beide FERTIG sind. Beim Laden
 eines Spielstands kommt der Bildschirm nicht, es gilt die letzte Wahl (`abe_profil.txt` im
-Spielordner). Protokollversion 6: beide brauchen denselben Stand.
+Spielordner). Protokollversion 8: beide brauchen denselben Stand.
+
+Reiter CHANT: Effekt beim Chanten, je Spieler (ORIGINAL, VOEGEL, HAENDE, URKLANG, PUPPE, SHRYKULL). Nur
+Anzeige, die Simulation rechnet unveraendert (`CoopChant.cpp`, Zeichnung in `Netplay/ChantFx.hpp`). Ohne Slig
+in der Naehe erscheint nur der Anfang des Effekts.
+
+Skins haben eigene Farben; HAUT faerbt dann nur den Namen. Die Bilder liegen als
+`skins/*.abeskin` im Spielordner, eine je Figur (gebaut mit `sprite-tool/export_spiel.py`). Fehlt eine
+Datei bei einem Spieler, sieht der dort den normalen Abe; der Spielablauf bleibt gleich.
 
 ## Netzwerkspiel: frei im selben Abschnitt (Standard)
 

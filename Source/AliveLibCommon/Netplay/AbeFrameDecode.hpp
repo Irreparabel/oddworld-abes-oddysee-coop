@@ -57,4 +57,52 @@ inline bool DecodeType3(const u8* data, size_t size, u32 total, std::vector<u8>&
     return true;
 }
 
+// Kompression 4 und 5 (Shrykull): Laenge, dann woertliche Laeufe und Rueckverweise. out hat die erwartete Groesse.
+inline bool DecodeType4(const u8* data, size_t size, std::vector<u8>& out)
+{
+    if (size < 4)
+    {
+        return false;
+    }
+    size_t pos = 4, done = 0;
+    while (done < out.size())
+    {
+        if (pos >= size)
+        {
+            return false;
+        }
+        const u8 code = data[pos++];
+        const size_t count = code & 0x80 ? ((code & 0x7Cu) >> 2) + 3u : code + 1u;
+        if (code & 0x80)
+        {
+            if (pos >= size)
+            {
+                return false;
+            }
+            const size_t back = ((code & 3u) << 8) + data[pos++] + 1u;
+            if (back > done)
+            {
+                return false;
+            }
+            for (size_t i = 0; i < count && done < out.size(); ++i, ++done)
+            {
+                out[done] = out[done - back];
+            }
+        }
+        else
+        {
+            if (count > size - pos)
+            {
+                return false;
+            }
+            for (size_t i = 0; i < count && done < out.size(); ++i, ++done)
+            {
+                out[done] = data[pos + i];
+            }
+            pos += count;
+        }
+    }
+    return true;
+}
+
 } // namespace Netplay

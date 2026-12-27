@@ -11,6 +11,8 @@
 
 #include "Netplay/AbeFrameDecode.hpp"
 #include "Netplay/AbeProfile.hpp"
+#include "Netplay/ChantFx.hpp"
+#include "Netplay/AbeSkin.hpp"
 #include "Netplay/ActiveCells.hpp"
 #include "Netplay/BotInput.hpp"
 #include "Netplay/CameraCell.hpp"
@@ -1070,7 +1072,7 @@ TEST(Protocol, UebrigeNachrichtenRundreise) {
 }
 
 TEST(Protocol, ProtokollVersionFuenfMitSpielstand) {
-    EXPECT_EQ(6, Netplay::kProtocolVersion);
+    EXPECT_EQ(8, Netplay::kProtocolVersion);
 }
 
 TEST(Protocol, ChallengeUndAuthRundreise) {
@@ -2768,6 +2770,216 @@ TEST(AbeProfil, DateiRundreiseUndKaputteDatei)
     EXPECT_EQ("ABE", r.name);
 }
 
+TEST(AbeProfil, FigurInDateiUndAlteDateiOhneFigur)
+{
+    const Netplay::AbeProfile p{"MUDO", 3, 8, 1};
+    Netplay::AbeProfile q;
+    ASSERT_TRUE(Netplay::ParseProfile(Netplay::FormatProfile(p), q));
+    EXPECT_EQ(1, q.figure);
+    EXPECT_EQ(8, q.cloth);
+    ASSERT_TRUE(Netplay::ParseProfile("ABE\r\n2\r\n4\r\n", q)); // Stand vor den Figuren
+    EXPECT_EQ(4, q.cloth);
+    EXPECT_EQ(0, q.figure);
+    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n99\n", q));
+}
+
+TEST(AbeProfil, ChantInDateiUndAlteDateiOhneChant)
+{
+    const Netplay::AbeProfile p{"MUDO", 3, 8, 12, 5};
+    Netplay::AbeProfile q;
+    ASSERT_TRUE(Netplay::ParseProfile(Netplay::FormatProfile(p), q));
+    EXPECT_EQ(12, q.figure);
+    EXPECT_EQ(5, q.chant);
+    ASSERT_TRUE(Netplay::ParseProfile("ABE\n2\n4\n7\n", q)); // Stand vor den Effekten
+    EXPECT_EQ(7, q.figure);
+    EXPECT_EQ(0, q.chant);
+    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n7\n6\n", q));
+}
+
+TEST(Ersteller, ChantPerTastaturUndMaus)
+{
+    Netplay::Creator c;
+    c.Down();
+    for (int i = 0; i < 5; ++i) // am Ende bleibt CHANT stehen
+    {
+        c.Right();
+    }
+    EXPECT_EQ(Netplay::CreatorTab::Chant, c.player[0].tab);
+    c.Confirm();
+    c.Left(); // vom ersten auf den letzten
+    c.Confirm();
+    EXPECT_EQ(5, c.player[0].profile.chant);
+    EXPECT_EQ(0, c.player[0].profile.figure);
+    c.Click(312 + 56 + 3 * 72, 310); // rechte Spalte, Reiter CHANT
+    for (int i = 0; i < Netplay::kChantCount; ++i)
+    {
+        c.Click(312 + 68 + (i % 3) * 96, 342 + (i / 3) * 18);
+        EXPECT_EQ(i, c.player[1].profile.chant);
+    }
+}
+
+TEST(Chant, VerlaufFolgtDerSimulation)
+{
+    using L = Netplay::Chant::Timeline;
+    L l;
+    l.Step(L::Seen::Nothing, false);
+    EXPECT_FALSE(l.Visible());
+    for (int i = 0; i < 200; ++i)
+    {
+        l.Step(L::Seen::Chanting, false);
+    }
+    EXPECT_EQ(Netplay::Chant::kAmbient, l.t); // ohne Opfer laedt es nicht voll auf
+    for (int i = 0; i < 200; ++i)
+    {
+        l.Step(L::Seen::Charging, false);
+    }
+    EXPECT_EQ(Netplay::Chant::kRelease, l.t);
+    for (int i = 0; i < 31; ++i)
+    {
+        l.Step(L::Seen::Flying, false);
+    }
+    EXPECT_EQ(L::Phase::Flight, l.phase);
+    EXPECT_LT(l.t, Netplay::Chant::kHit);
+    l.Step(L::Seen::Nothing, true);
+    EXPECT_EQ(Netplay::Chant::kHit, l.t);
+    for (int i = 0; i < 60; ++i)
+    {
+        l.Step(L::Seen::Nothing, true);
+    }
+    EXPECT_FALSE(l.Visible()); // danach steuert Abe das Opfer ohne Effekt
+    l.Step(L::Seen::Nothing, true);
+    EXPECT_FALSE(l.Visible());
+}
+
+TEST(Chant, AbbruchBlendetAus)
+{
+    using L = Netplay::Chant::Timeline;
+    L l;
+    l.Step(L::Seen::Charging, false);
+    l.Step(L::Seen::Nothing, false);
+    EXPECT_TRUE(l.Visible());
+    for (int i = 0; i < 20; ++i)
+    {
+        l.Step(L::Seen::Nothing, false);
+    }
+    EXPECT_FALSE(l.Visible());
+}
+
+TEST(Chant, JederEffektLeuchtetUndHoertAuf)
+{
+    namespace Fx = Netplay::Chant;
+    const auto painter = std::make_unique<Fx::Painter>();
+    const auto lit = [&](s32 effect, float t, Fx::Frame abe, Fx::Vec victim) {
+        Fx::State s;
+        s.t = t;
+        s.osc = t / 2;
+        s.abe = abe;
+        s.victim = victim;
+        painter->Draw(effect, s);
+        s32 x0 = Fx::kW, y0 = Fx::kH, x1 = -1, y1 = -1;
+        for (s32 i = 0; i < 3; ++i)
+        {
+            painter->mBack[i].Finish(x0, y0, x1, y1);
+            painter->mFront[i].Finish(x0, y0, x1, y1);
+        }
+        if (x1 >= x0)
+        {
+            EXPECT_GE(x0, 0);
+            EXPECT_GE(y0, 0);
+            EXPECT_LT(x1, Fx::kW);
+            EXPECT_LT(y1, Fx::kH);
+        }
+        return x1 >= x0;
+    };
+    for (s32 effect = 1; effect < Netplay::kChantCount; ++effect)
+    {
+        for (float t = 0; t < 165; t += 1)
+        {
+            // rechts, links, klein im Hintergrund, am Bildrand, Opfer auf Abe
+            const bool a = lit(effect, t, {{150, 394}, 1, 1}, {500, 394});
+            lit(effect, t, {{500, 394}, 1, -1}, {100, 200});
+            lit(effect, t, {{200, 300}, 0.5f, 1}, {420, 300});
+            lit(effect, t, {{2, 20}, 1, -1}, {639, 479});
+            lit(effect, t, {{300, 300}, 1, 1}, {300, 300});
+            if (t > 12 && t < 125)
+            {
+                EXPECT_TRUE(a) << effect << " t=" << t;
+            }
+            if (t >= 160)
+            {
+                EXPECT_FALSE(a) << effect;
+            }
+        }
+    }
+}
+
+TEST(Ersteller, FigurPerTastaturUndMaus)
+{
+    Netplay::Creator c;
+    c.Down();
+    c.Right();
+    c.Right();
+    c.Confirm();
+    c.Right();
+    c.Confirm();
+    EXPECT_EQ(1, c.player[0].profile.figure);
+    EXPECT_EQ(0, c.player[0].profile.skin);
+    c.Down(); // zweite Zeile
+    c.Confirm();
+    EXPECT_EQ(4, c.player[0].profile.figure);
+    c.Down();
+    c.Down();
+    c.Down(); // in der letzten Zeile steht nur eine Figur: weiter zu FERTIG
+    EXPECT_EQ(Netplay::CreatorRow::Ready, c.player[0].row);
+    c.Click(312 + 56 + 2 * 72, 310); // rechte Spalte, Reiter FIGUR
+    for (int i = 0; i < Netplay::kFigureCount; ++i) // jeder Knopf trifft genau seine Figur
+    {
+        c.Click(312 + 68 + (i % 3) * 96, 342 + (i / 3) * 18);
+        EXPECT_EQ(i, c.player[1].profile.figure);
+    }
+    EXPECT_FALSE(c.player[1].ready);
+}
+
+namespace {
+std::vector<u8> SkinDatei()
+{
+    // 1 Frame, 5x1 Pixel (0 0 5 6 7, auf 8 Byte aufgefuellt), dx=-2, dy=3
+    std::vector<u8> d = {'A', 'B', 'S', 'K', 1, 0, 0, 0, 1, 0, 0, 0,
+                         10, 0, 0, 0, 0x20, 1, 0, 0, 4, 0, 9, 8, 0xFE, 0xFF, 3, 0, 5, 1, 2, 0, 6, 0, 0, 0, 5, 0, 0, 0,
+                         0, 0, 0x34, 0x12};
+    const u32 group = 1u | (0x21u << 6) | (5u << 12) | (6u << 18);
+    for (const u8 b : {static_cast<u8>(group), static_cast<u8>(group >> 8), static_cast<u8>(group >> 16), u8(0x20), u8(7)})
+    {
+        d.push_back(b);
+    }
+    return d;
+}
+} // namespace
+
+TEST(AbeSkin, LiestFrameUndFindetNurPassende)
+{
+    Netplay::AbeSkin s;
+    ASSERT_TRUE(s.Load(SkinDatei()));
+    const auto* f = s.Find(10, 0x120, 4, 9, 8);
+    ASSERT_NE(nullptr, f);
+    EXPECT_EQ(-2, f->dx);
+    EXPECT_EQ(3, f->dy);
+    EXPECT_EQ((std::vector<u16>{0, 0x1234}), f->pal);
+    EXPECT_EQ((std::vector<u8>{0, 0, 5, 6, 7, 0, 0, 0}), f->pixels);
+    EXPECT_EQ(nullptr, s.Find(10, 0x120, 5, 9, 8));
+    EXPECT_EQ(nullptr, s.Find(10, 0x120, 4, 9, 7)); // anderes Original
+}
+
+TEST(AbeSkin, JedeGekuerzteDateiWirdAbgelehnt)
+{
+    const auto d = SkinDatei();
+    for (size_t n = 0; n < d.size(); ++n)
+    {
+        Netplay::AbeSkin s;
+        EXPECT_FALSE(s.Load(std::vector<u8>(d.begin(), d.begin() + n))) << n;
+    }
+}
+
 TEST(Ersteller, TastaturWaehltHautfarbe)
 {
     Netplay::Creator c;
@@ -2843,6 +3055,8 @@ TEST(Protocol, ProfilRundreise)
     std::memcpy(in.name.data(), "MUDO", 4);
     in.skin = 1;
     in.cloth = 8;
+    in.figure = 1;
+    in.chant = 4;
     in.ready = 1;
     const auto bytes = Netplay::Encode(in);
     Netplay::Message m;
@@ -2851,6 +3065,8 @@ TEST(Protocol, ProfilRundreise)
     EXPECT_EQ(in.name, out.name);
     EXPECT_EQ(1, out.skin);
     EXPECT_EQ(8, out.cloth);
+    EXPECT_EQ(1, out.figure);
+    EXPECT_EQ(4, out.chant);
     EXPECT_EQ(1, out.ready);
 }
 
@@ -2862,6 +3078,19 @@ TEST(AbeFrame, EntpacktGepackteUndEinzelneToken)
     std::vector<u8> out(5, 0);
     ASSERT_TRUE(Netplay::DecodeType3(data, sizeof(data), 6, out));
     EXPECT_EQ((std::vector<u8>{0, 0, 5, 6, 7}), out);
+}
+
+TEST(AbeFrame, EntpacktTyp4)
+{
+    // 3 woertliche, dann 4 Zeichen ab 2 zurueck
+    const std::vector<u8> data{7, 0, 0, 0, 2, 10, 20, 30, 0x84, 1};
+    std::vector<u8> out(7);
+    ASSERT_TRUE(Netplay::DecodeType4(data.data(), data.size(), out));
+    EXPECT_EQ((std::vector<u8>{10, 20, 30, 20, 30, 20, 30}), out);
+    std::vector<u8> longer(8);
+    EXPECT_FALSE(Netplay::DecodeType4(data.data(), data.size(), longer)); // Daten zu Ende
+    const std::vector<u8> bad{7, 0, 0, 0, 0x84, 1};                       // Verweis vor den Anfang
+    EXPECT_FALSE(Netplay::DecodeType4(bad.data(), bad.size(), out));
 }
 
 TEST(AbeFrame, LehntUeberlaufUndKurzeDatenAb)

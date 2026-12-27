@@ -2,9 +2,12 @@
 #include "CoopCreator.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -12,14 +15,20 @@
 
 #include "logger.hpp"
 #include "Abe.hpp"
+#include "CoopChant.hpp"
 #include "CoopNetplay.hpp"
 #include "CoopState.hpp"
+#include "AnimResources.hpp"
 #include "Font.hpp"
+#include "PsxDisplay.hpp"
+#include "ResourceManager.hpp"
+#include "ScreenManager.hpp"
 #include "GameAutoPlayer.hpp"
 #include "Game.hpp"
 #include "Sys.hpp"
 #include "../AliveLibCommon/Sys_common.hpp"
 #include "../AliveLibCommon/Netplay/AbeFrameDecode.hpp"
+#include "../AliveLibCommon/Netplay/AbeSkin.hpp"
 #include "../AliveLibAE/Renderer/IRenderer.hpp"
 
 namespace AO {
@@ -162,6 +171,53 @@ Bytes Chunk(const Bytes& file, const char* type, Accept accept)
     return {};
 }
 
+struct Figure
+{
+    const char* name; // Knopf im Erstellungsbildschirm
+    const char* file;
+};
+// Reihenfolge = AbeProfile::figure (Datei und Protokoll): Neues nur hinten anhaengen
+constexpr Figure kFigures[Netplay::kFigureCount] = {
+    {"ABE", nullptr},
+    {"KNOCHEN", "skins/knochengeist.abeskin"},
+    {"SLIG", "skins/slig.abeskin"},
+    {"GLUKKON", "skins/glukkon.abeskin"},
+    {"SCRAB", "skins/scrab.abeskin"},
+    {"IMKER", "skins/imker.abeskin"},
+    {"TAUCHER", "skins/taucher.abeskin"},
+    {"PARAMIT", "skins/paramit.abeskin"},
+    {"METZGER", "skins/metzger.abeskin"},
+    {"MOTTE", "skins/mondmotte.abeskin"},
+    {"GLUT", "skins/glut.abeskin"},
+    {"PFEILGIFT", "skins/pfeilgift.abeskin"},
+    {"FLICKEN", "skins/flicken.abeskin"},
+};
+
+// Reihenfolge = AbeProfile::chant und Netplay::Chant::Painter::Draw
+constexpr const char* kChants[Netplay::kChantCount] = {"ORIGINAL", "VOEGEL", "HAENDE", "URKLANG", "PUPPE", "SHRYKULL"};
+
+// Skin-Datei der Figur, beim ersten Gebrauch geladen. Ohne Datei leer: dann bleibt es beim Original.
+const Netplay::AbeSkin& SkinOf(s32 figure)
+{
+    static Netplay::AbeSkin skins[Netplay::kFigureCount];
+    static bool loaded[Netplay::kFigureCount] = {true};
+    if (!loaded[figure])
+    {
+        loaded[figure] = true;
+        std::ifstream in(kFigures[figure].file, std::ios::binary);
+        const Bytes data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (skins[figure].Load(data))
+        {
+            LOG_INFO("COOPSKIN " << kFigures[figure].file << " geladen");
+        }
+        else
+        {
+            LOG_WARNING("COOPSKIN " << kFigures[figure].file << " fehlt oder ist kaputt, Abe bleibt im Original");
+        }
+    }
+    return skins[figure];
+}
+
 struct Frame
 {
     s32 w = 0, h = 0, x = 0, y = 0;
@@ -172,6 +228,7 @@ struct Anim
 {
     std::vector<u16> pal;
     std::vector<Frame> frames;
+    u32 resource = 0, table = 0; // woher, fuer die Zuordnung der Skins
     s32 frameMs = 33;  // wie im Spiel: Takte je Bild (Kopf der Animation) bei 30 Takten je Sekunde
     s32 loopStart = 0; // ab hier wiederholt sich die Animation
 
@@ -181,9 +238,11 @@ struct Anim
     }
 };
 
-Anim LoadAnim(const char* ban, u32 table)
+Anim LoadAnim(const char* ban, u32 resource, u32 table)
 {
     Anim anim;
+    anim.resource = resource;
+    anim.table = table;
     const Bytes res = Chunk(ReadLvlFile("r1.lvl", ban), "Anim", [table](const Bytes& b) {
         const s16 count = ReadAt<s16>(b, table + 2);
         return table + 8 <= b.size() && count > 0 && count < 200;
@@ -202,8 +261,9 @@ Anim LoadAnim(const char* ban, u32 table)
         Frame f;
         f.w = ReadAt<u8>(res, header + 4);
         f.h = ReadAt<u8>(res, header + 5);
-        // Abes Frames: 8 Bit, Kompression 3
-        if (ReadAt<u8>(res, header + 6) != 8 || ReadAt<u8>(res, header + 7) != 3 || f.w == 0 || f.h == 0)
+        // Abes Frames: 8 Bit, Kompression 3; der Shrykull (Chant-Effekt): Kompression 4
+        const u8 compression = ReadAt<u8>(res, header + 7);
+        if (ReadAt<u8>(res, header + 6) != 8 || (compression != 3 && compression != 4) || f.w == 0 || f.h == 0)
         {
             return Anim{};
         }
@@ -211,9 +271,9 @@ Anim LoadAnim(const char* ban, u32 table)
         f.y = ReadAt<s16>(res, info + 10);
         const s32 stride = (f.w + 3) & ~3;
         const u32 total = ReadAt<u32>(res, header + 8);
-        const size_t stream = static_cast<size_t>(header) + 12;
+        const size_t stream = static_cast<size_t>(header) + (compression == 3 ? 12 : 8);
         std::vector<u8> raw(stride * f.h, 0);
-        if (header >= res.size() || stream > res.size() || !Netplay::DecodeType3(res.data() + stream, res.size() - stream, total, raw))
+        if (header >= res.size() || stream > res.size() || !(compression == 3 ? Netplay::DecodeType3(res.data() + stream, res.size() - stream, total, raw) : Netplay::DecodeType4(res.data() + stream, res.size() - stream, raw)))
         {
             return Anim{};
         }
@@ -283,9 +343,9 @@ Assets LoadAssets()
         pos += 2 + length;
     }
     a.font = Chunk(ReadLvlFile("s1.lvl", "S1P01C01.CAM"), "Font", any);
-    a.idle = LoadAnim("ABEBSIC1.BAN", 55968);
-    a.hello = LoadAnim("ABEBSIC1.BAN", 56108);
-    a.chant = LoadAnim("ABEOMM.BAN", 9516);
+    a.idle = LoadAnim("ABEBSIC1.BAN", AOResourceID::kAbebsic1AOResID, 55968);
+    a.hello = LoadAnim("ABEBSIC1.BAN", AOResourceID::kAbebsic1AOResID, 56108);
+    a.chant = LoadAnim("ABEOMM.BAN", AOResourceID::kAbeommAOResID, 9516);
     return a;
 }
 
@@ -421,23 +481,28 @@ void DrawAbe(Canvas& cv, const Anim& anim, s32 ms, const AbeProfile& p, s32 x, s
         index = loop + (index - loop) % (count - loop);
     }
     const Frame& f = anim.frames[index];
-    u32 pal[256];
+    const Netplay::SkinFrame* skin = SkinOf(p.figure).Find(anim.resource, anim.table, index, f.w, f.h);
+    const s32 frameW = skin ? skin->w : f.w;
+    const s32 frameH = skin ? skin->h : f.h;
+    const s32 stride = skin ? skin->Stride() : f.w;
+    const std::vector<u8>& pixels = skin ? skin->pixels : f.pixels;
+    u32 pal[256] = {};
     for (s32 i = 0; i < 256; ++i)
     {
-        const u16 c = Netplay::RecolorPsx(anim.pal[i], p.skin, p.cloth);
+        const u16 c = skin ? (static_cast<size_t>(i) < skin->pal.size() ? skin->pal[i] : u16(0)) : Netplay::RecolorPsx(anim.pal[i], p.skin, p.cloth);
         pal[i] = c == 0 ? 0u : PsxArgb(c);
     }
-    const s32 w = static_cast<s32>(f.w * scale);
-    const s32 h = static_cast<s32>(f.h * 2 * scale);
-    const s32 left = static_cast<s32>(f.x * scale);
-    const s32 top = y + static_cast<s32>(f.y * 2 * scale);
+    const s32 w = static_cast<s32>(frameW * scale);
+    const s32 h = static_cast<s32>(frameH * 2 * scale);
+    const s32 left = static_cast<s32>((f.x + (skin ? skin->dx : 0)) * scale);
+    const s32 top = y + static_cast<s32>((f.y + (skin ? skin->dy : 0)) * 2 * scale);
     for (s32 dy = 0; dy < h; ++dy)
     {
         for (s32 dx = 0; dx < w; ++dx)
         {
-            const s32 sx = std::min(f.w - 1, static_cast<s32>(dx / scale));
-            const s32 sy = std::min(f.h - 1, static_cast<s32>(dy / (2 * scale)));
-            const u32 c = pal[f.pixels[sy * f.w + sx]];
+            const s32 sx = std::min(frameW - 1, static_cast<s32>(dx / scale));
+            const s32 sy = std::min(frameH - 1, static_cast<s32>(dy / (2 * scale)));
+            const u32 c = pal[pixels[sy * stride + sx]];
             if (c != 0)
             {
                 cv.Set(flip ? x - left - dx : x + left + dx, top + dy, c);
@@ -446,7 +511,7 @@ void DrawAbe(Canvas& cv, const Anim& anim, s32 ms, const AbeProfile& p, s32 x, s
     }
 }
 
-void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32* helloSince, bool partnerConnected)
+void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32* helloSince, const s32* chantSince, bool partnerConnected)
 {
     namespace L = Netplay::Layout;
     for (s32 y = 0; y < 480; ++y)
@@ -490,7 +555,17 @@ void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32
         }
 
         const bool greeting = ms - helloSince[i] < a.hello.Duration(); // Gruss genau einmal
-        DrawAbe(cv, p.ready ? a.chant : (greeting ? a.hello : a.idle), p.ready || !greeting ? ms : ms - helloSince[i], p.profile, x, 252, 1.45f, i == 1);
+        const bool chants = p.ready || p.tab == Netplay::CreatorTab::Chant;
+        const auto effect = [&](bool front) {
+            if (chants)
+            {
+                const Netplay::Chant::Frame frame{{static_cast<float>(x), 252.0f}, 1.45f, i == 1 ? -1.0f : 1.0f};
+                CoopChantPreview(cv.px.data(), i, p.profile.chant, ms - chantSince[i], frame, x - L::kPanelWidth / 2 + 3, 70, x + L::kPanelWidth / 2 - 4, 254, front);
+            }
+        };
+        effect(false);
+        DrawAbe(cv, chants ? a.chant : (greeting ? a.hello : a.idle), chants || !greeting ? ms : ms - helloSince[i], p.profile, x, 252, 1.45f, i == 1);
+        effect(true);
         const Rgb nameColor = Netplay::NameColor(p.profile.skin);
         Text(cv, a, p.profile.name, x, 76, nameColor, 0.9f);
 
@@ -499,12 +574,30 @@ void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32
         Text(cv, a, p.profile.name + cursor, x, L::kNameY + 9, nameColor, 0.8f);
         marker(p.row == CreatorRow::Name, x - 110, L::kNameY, 220, 34);
 
-        button("HAUT", x - 64, L::kTabsY, 110, !p.editCloth);
-        button("HOSE", x + 64, L::kTabsY, 110, p.editCloth);
-        marker(p.row == CreatorRow::Tabs, p.editCloth ? x + 9 : x - 119, L::kTabsY, 110, 30);
+        const char* const tabs[] = {"HAUT", "HOSE", "FIGUR", "CHANT"};
+        for (s32 n = 0; n < L::kTabCount; ++n)
+        {
+            const s32 tx = L::kTabX + i * L::kPanelStep + n * L::kTabStep;
+            const bool on = static_cast<s32>(p.tab) == n;
+            button(tabs[n], tx, L::kTabsY, L::kTabWidth, on);
+            marker(p.row == CreatorRow::Tabs && on, tx - L::kTabWidth / 2, L::kTabsY, L::kTabWidth, 30);
+        }
 
-        const s32 chosen = p.editCloth ? p.profile.cloth : p.profile.skin;
-        for (s32 n = 0; n < Netplay::kColorCount; ++n)
+        const bool figures = p.Named();
+        const bool chantTab = p.tab == Netplay::CreatorTab::Chant;
+        for (s32 n = 0; figures && n < p.Options(); ++n)
+        {
+            const s32 fx = L::kFigureX + i * L::kPanelStep + (n % L::kFigureColumns) * L::kFigureStepX;
+            const s32 fy = L::kFigureY + (n / L::kFigureColumns) * L::kFigureStepY - L::kFigureHeight / 2;
+            const bool on = n == (chantTab ? p.profile.chant : p.profile.figure);
+            cv.Blend(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight, on ? Rgb{190, 120, 40} : Rgb{0x1c, 0x13, 0x0a}, on ? 150 : 200);
+            cv.Rect(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight, 1, on ? Rgb{0xff, 0xe9, 0xa8} : Rgb{0x8a, 0x6a, 0x3a});
+            Text(cv, a, chantTab ? kChants[n] : kFigures[n].name, fx, fy + 2, on ? white : dim, 0.55f);
+            marker(p.row == CreatorRow::Colors && p.cursor == n, fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight);
+        }
+
+        const s32 chosen = p.tab == Netplay::CreatorTab::Cloth ? p.profile.cloth : p.profile.skin;
+        for (s32 n = 0; !figures && n < Netplay::kColorCount; ++n)
         {
             const s32 sx = L::kGridX + i * L::kPanelStep + (n % L::kGridColumns) * L::kGridStepX;
             const s32 sy = L::kGridY + (n / L::kGridColumns) * L::kGridStepY;
@@ -684,7 +777,9 @@ void CoopRunCreator()
 
     Canvas canvas;
     s32 helloSince[2] = {-10000, -10000};
-    u32 seen[2] = {0xFFFF, 0xFFFF};
+    s32 chantSince[2] = {};
+    s32 chantSeen[2] = {-1, -1}; // laufender Effekt, -1 = keiner zu sehen
+    u32 seen[2] = {0xFFFFFFFF, 0xFFFFFFFF};
     u32 frames = 0;
     const auto start = std::chrono::steady_clock::now();
     for (;;)
@@ -708,15 +803,22 @@ void CoopRunCreator()
         }
         for (s32 i = 0; i < 2; ++i)
         {
-            const u32 colors = creator.player[i].profile.skin * 256u + creator.player[i].profile.cloth;
-            if (seen[i] != 0xFFFF && seen[i] != colors)
+            const u32 colors = (creator.player[i].profile.figure * 256u + creator.player[i].profile.skin) * 256u + creator.player[i].profile.cloth;
+            if (seen[i] != 0xFFFFFFFF && seen[i] != colors)
             {
                 helloSince[i] = ms;
             }
             seen[i] = colors;
+            const Netplay::CreatorPlayer& p = creator.player[i];
+            const s32 chant = p.ready || p.tab == Netplay::CreatorTab::Chant ? p.profile.chant : -1;
+            if (chant != chantSeen[i])
+            {
+                chantSince[i] = ms;
+                chantSeen[i] = chant;
+            }
         }
 
-        DrawScreen(canvas, assets, creator, ms, helloSince, !online || CoopNetplayConnected());
+        DrawScreen(canvas, assets, creator, ms, helloSince, chantSince, !online || CoopNetplayConnected());
 
         s32 outW = 0, outH = 0, winW = 0, winH = 0;
         SDL_GetCurrentRenderOutputSize(renderer, &outW, &outH);
@@ -761,6 +863,35 @@ void CoopRunCreator()
     SDL_DestroyTexture(texture);
 }
 
+const std::vector<Netplay::Chant::Ghost>& CoopShrykullGhosts()
+{
+    static const std::vector<Netplay::Chant::Ghost> sGhosts = [] {
+        std::vector<Netplay::Chant::Ghost> ghosts;
+        for (const u32 table : {92004u, 92040u}) // Verwandlung, Umlauf (Shrykull.cpp)
+        {
+            const Anim anim = LoadAnim("SHRMORPH.BAN", AOResourceID::kShrmorphAOResID, table);
+            for (const Frame& f : anim.frames)
+            {
+                Netplay::Chant::Ghost g{f.w, f.h, f.x, f.y, std::vector<u8>(f.pixels.size())};
+                for (size_t i = 0; i < f.pixels.size(); ++i)
+                {
+                    const u16 c = anim.pal[f.pixels[i]];
+                    const u32 light = Expand5(std::max({c & 31, (c >> 5) & 31, (c >> 10) & 31}));
+                    g.light[i] = static_cast<u8>(c == 0 ? 0u : std::max(8u, light));
+                }
+                ghosts.push_back(std::move(g));
+            }
+        }
+        if (ghosts.size() <= 7)
+        {
+            LOG_WARNING("COOPCHANT Shrykull-Bilder fehlen, Effekt ohne Geist");
+            ghosts.clear();
+        }
+        return ghosts;
+    }();
+    return sGhosts;
+}
+
 void CoopApplyHeroColors(Abe& abe)
 {
     const s32 slot = Coop().mPlayers.SlotOf(&abe);
@@ -790,6 +921,91 @@ void CoopApplyHeroColors(Abe& abe)
         pal[i] = Netplay::RecolorPsx(entry, p.skin, p.cloth);
     }
     IRenderer::GetRenderer()->PalSetData(IRenderer::PalRecord{anim.field_8C_pal_vram_xy.field_0_x, anim.field_8C_pal_vram_xy.field_2_y, depth}, reinterpret_cast<const u8*>(pal));
+}
+
+namespace {
+
+s32 FigureOf(Abe& abe)
+{
+    const s32 slot = Coop().mPlayers.SlotOf(&abe);
+    return slot < 0 || slot > 1 ? 0 : CoopProfile(static_cast<u32>(slot)).figure;
+}
+
+} // namespace
+
+void CoopBeginHeroSkin(Abe& abe)
+{
+    if (FigureOf(abe) != 0)
+    {
+        // Markieren: nur wenn VRender das Polygon wirklich neu baut, hat es danach wieder einen Typ.
+        abe.field_10_anim.field_2C_ot_data[gPsxDisplay_504C78.field_A_buffer_index].mBase.header.rgb_code.code_or_pad = 0;
+    }
+}
+
+void CoopEndHeroSkin(Abe& abe)
+{
+    const s32 figure = FigureOf(abe);
+    Animation& anim = abe.field_10_anim;
+    Poly_FT4* pPoly = &anim.field_2C_ot_data[gPsxDisplay_504C78.field_A_buffer_index];
+    if (figure == 0 || pPoly->mBase.header.rgb_code.code_or_pad == 0 || !anim.field_4_flags.Get(AnimFlags::eBit13_Is8Bit) || !anim.field_20_ppBlock || !*anim.field_20_ppBlock)
+    {
+        return;
+    }
+
+    const u32 resource = ResourceManager::Get_Header_455620(anim.field_20_ppBlock)->field_C_id;
+    const s32 index = std::max<s32>(anim.field_92_current_frame, 0);
+    s16 sourceW = 0;
+    s16 sourceH = 0;
+    anim.Get_Frame_Width_Height_403E80(&sourceW, &sourceH);
+    const Netplay::SkinFrame* f = SkinOf(figure).Find(resource, static_cast<u32>(anim.field_18_frame_table_offset), index, sourceW, sourceH);
+    if (!f)
+    {
+        static std::set<s32> sReported; // je Animation einmal; ohne Datei hat SkinOf schon gewarnt
+        if (!SkinOf(figure).Empty() && sReported.insert(anim.field_18_frame_table_offset).second)
+        {
+            LOG_WARNING("COOPSKIN kein Bild: Ressource " << resource << " Tabelle " << anim.field_18_frame_table_offset << " Frame " << index);
+        }
+        return;
+    }
+
+    const PSX_RECT rect = {anim.field_84_vram_rect.x, anim.field_84_vram_rect.y, static_cast<s16>(f->Stride() / 2), f->h};
+    if (rect.w > anim.field_84_vram_rect.w || rect.h > anim.field_84_vram_rect.h || static_cast<s32>(f->pal.size()) > anim.field_90_pal_depth)
+    {
+        return; // kein Platz (z. B. Notbehelf der Wiedergabe bei vollem Texturspeicher)
+    }
+    u16 pal[256] = {};
+    std::copy(f->pal.begin(), f->pal.end(), pal);
+    IRenderer& renderer = *IRenderer::GetRenderer();
+    renderer.Upload(IRenderer::BitDepth::e8Bit, rect, f->pixels.data());
+    renderer.PalSetData(IRenderer::PalRecord{anim.field_8C_pal_vram_xy.field_0_x, anim.field_8C_pal_vram_xy.field_2_y, anim.field_90_pal_depth}, reinterpret_cast<const u8*>(pal));
+
+    // Das Polygon des Originals sitzt schon richtig; die Figur wird relativ zu seiner Ecke gesetzt.
+    const double scale = FP_GetDouble(anim.field_14_scale);
+    const auto scaled = [scale](s32 v) { return static_cast<s32>(std::lround(v * scale)); };
+    const bool flip = anim.field_4_flags.Get(AnimFlags::eBit5_FlipX);
+    const s32 w = std::max(1, scaled(f->w));
+    const s32 h = std::max(1, scaled(f->h));
+    const s32 left = flip ? X1(pPoly) - scaled(f->dx) - w + 1 : X0(pPoly) + scaled(f->dx);
+    const s32 top = Y0(pPoly) + scaled(f->dy);
+    const s16 x0 = static_cast<s16>(left);
+    const s16 x1 = static_cast<s16>(left + w - 1);
+    const s16 y0 = static_cast<s16>(top);
+    const s16 y1 = static_cast<s16>(top + h - 1);
+    SetXY0(pPoly, x0, y0);
+    SetXY1(pPoly, x1, y0);
+    SetXY2(pPoly, x0, y1);
+    SetXY3(pPoly, x1, y1);
+
+    const u8 uMin = static_cast<u8>((rect.x & 63) * 2);
+    const u8 uMax = static_cast<u8>(uMin + f->w - 1);
+    const u8 vMin = static_cast<u8>(rect.y);
+    const u8 vMax = static_cast<u8>(vMin + f->h - 1);
+    SetUV0(pPoly, flip ? uMax : uMin, vMin);
+    SetUV1(pPoly, flip ? uMin : uMax, vMin);
+    SetUV2(pPoly, flip ? uMax : uMin, vMax);
+    SetUV3(pPoly, flip ? uMin : uMax, vMax);
+
+    pScreenManager_4FF7C8->InvalidateRect_406E40(x0, y0, x1, y1, pScreenManager_4FF7C8->field_2E_idx);
 }
 
 } // namespace AO

@@ -275,6 +275,7 @@ enum PrimTypeCodes
     eScreenOffset = 0x82,
     eMoveImage = 0x83,
     eLaughingGas = 0x84,
+    eCoopLight = 0x85, // COOP: Prim_CoopLight
 
     // TODO: Type 2
 
@@ -332,6 +333,23 @@ struct Prim_GasEffect final
     u16* pData;
 };
 
+// COOP: eigenes Zeichnen in den Bildspeicher (Chant-Effekte, AliveLibAO/CoopChant.cpp). Grenzen einschliesslich.
+struct CoopLightTarget final
+{
+    u16* mPixels;
+    s32 mPitch; // in Bildpunkten
+    s32 mOffsetX, mOffsetY;
+    s32 mClipLeft, mClipTop, mClipRight, mClipBottom;
+    u32 mRedShift, mGreenShift, mBlueShift;
+};
+
+struct Prim_CoopLight final
+{
+    PrimHeader mPrimHeader;
+    void (*mDraw)(const Prim_CoopLight& prim, const CoopLightTarget& target);
+    const void* mData;
+};
+
 union PrimAny
 {
     void* mVoid;
@@ -340,6 +358,7 @@ union PrimAny
     Prim_SetTPage* mSetTPage;
     Prim_PrimClipper* mPrimClipper;
     Prim_ScreenOffset* mScreenOffset;
+    Prim_CoopLight* mCoopLight;
     // TODO: Type 2
     // TODO: Type 0x83 (move image?)
     // TODO: Type 0x84 (used in gas rendering)

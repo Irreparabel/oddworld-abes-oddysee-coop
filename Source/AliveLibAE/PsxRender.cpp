@@ -3418,6 +3418,22 @@ static bool DrawOTagImpl(PrimHeader** ppOt, s16 drawEnv_of0, s16 drawEnv_of1)
                     renderer.Draw(*any.mGas);
                     break;
 
+                case PrimTypeCodes::eCoopLight:
+                {
+                    const CoopLightTarget target = {
+                        reinterpret_cast<u16*>(spBitmap_C2D038->field_4_pLockedPixels),
+                        spBitmap_C2D038->field_10_locked_pitch / static_cast<s32>(sizeof(u16)),
+                        sScreenXOffSet_BD30E4 + drawEnv_of0,
+                        sScreenYOffset_BD30A4 + drawEnv_of1,
+                        std::max(0, sPsx_drawenv_clipx_BDCD40 / 16),
+                        std::max(0, sPsx_drawenv_clipy_BDCD44 / 16),
+                        std::min(1023, sPsx_drawenv_clipw_BDCD48 / 16),
+                        std::min(511, sPsx_drawenv_cliph_BDCD4C / 16),
+                        sRedShift_C215C4, sGreenShift_C1D180, sBlueShift_C19140};
+                    any.mCoopLight->mDraw(*any.mCoopLight, target);
+                    break;
+                }
+
                 default:
                     DrawOTag_HandlePrimRendering(renderer, any);
                     break;

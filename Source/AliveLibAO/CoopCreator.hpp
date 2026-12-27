@@ -19,4 +19,9 @@ void CoopRunCreator();
 // Laedt Abes Palette in seinen Farben hoch. Nur Anzeige.
 void CoopApplyHeroColors(Abe& abe);
 
+// Klammern um Abes VRender: ersetzt das eben gezeichnete Bild durch das der gewaehlten Figur. Nur Anzeige;
+// benutzt Abes eigenen Platz im Texturspeicher. Fehlt Datei oder Bild, bleibt das Original stehen.
+void CoopBeginHeroSkin(Abe& abe);
+void CoopEndHeroSkin(Abe& abe);
+
 } // namespace AO

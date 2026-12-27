@@ -13,7 +13,7 @@
 namespace Netplay {
 
 constexpr u32 kMagic = 0x43454241; // "ABEC"
-constexpr u16 kProtocolVersion = 6; // 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
+constexpr u16 kProtocolVersion = 8; // 8: Chant-Effekt im Profil; 7: Figur im Profil; 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
 // // 2: Sitzungscode (Challenge/Auth), Sitzungsnummer in Checksum/Desync; 3: freeRoam in StartSession;
                                     // 4: frei ist Standard, ein Host ohne Schalter schickt freeRoam=1 (-coop_leash: 0)
 
@@ -126,6 +126,8 @@ struct ProfileMsg
     std::array<char, 12> name; // mit Nullen aufgefuellt; der Empfaenger filtert
     u8 skin;
     u8 cloth;
+    u8 figure;
+    u8 chant;
     u8 ready;
 };
 
@@ -283,6 +285,8 @@ inline std::vector<u8> Encode(const Message& m)
                 }
                 w.Put(msg.skin);
                 w.Put(msg.cloth);
+                w.Put(msg.figure);
+                w.Put(msg.chant);
                 w.Put(msg.ready);
             }
             else
@@ -427,6 +431,8 @@ inline bool Decode(const u8* data, size_t len, Message& out)
             }
             r.Get(msg.skin);
             r.Get(msg.cloth);
+            r.Get(msg.figure);
+            r.Get(msg.chant);
             r.Get(msg.ready);
             result = msg;
             break;

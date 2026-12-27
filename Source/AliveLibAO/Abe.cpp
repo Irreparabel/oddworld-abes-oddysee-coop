@@ -1512,6 +1512,7 @@ void Abe::vRender_420F30(PrimHeader** ppOt)
 {
 #if NETPLAY_COOP
     CoopApplyHeroColors(*this); // COOP: Palette in den gewaehlten Farben
+    CoopBeginHeroSkin(*this);
 #endif
 
     // When in death shrivel don't reset scale else can't shrivel into a black blob
@@ -1524,6 +1525,10 @@ void Abe::vRender_420F30(PrimHeader** ppOt)
     {
         BaseAnimatedWithPhysicsGameObject::VRender(ppOt);
     }
+
+#if NETPLAY_COOP
+    CoopEndHeroSkin(*this); // COOP: Bild der gewaehlten Figur
+#endif
 }
 
 void CC Abe::Free_Shrykull_Resources_42F4C0()

@@ -338,6 +338,8 @@ add_library(AliveLibAO ${AliveLibSrcAO})
 # COOP: Netzwerk-Coop (Lobby, Sitzungsschranke, Lockstep-Treiber). Im OFF-Build bleibt er draussen.
 if (NETPLAY_COOP)
     target_sources(AliveLibAO PRIVATE CoopNetplay.hpp CoopNetplay.cpp CoopCells.hpp CoopCells.cpp CoopView.hpp CoopView.cpp CoopTravel.hpp CoopTravel.cpp CoopCreator.hpp CoopCreator.cpp
+            CoopChant.hpp
+            CoopChant.cpp
             CoopNameTags.hpp
             CoopNameTags.cpp)
     target_link_libraries(AliveLibAO netplay_net)

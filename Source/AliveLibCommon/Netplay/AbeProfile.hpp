@@ -12,6 +12,8 @@ namespace Netplay {
 
 constexpr size_t kMaxNameLength = 12;
 constexpr s32 kColorCount = 27; // 0 = Original
+constexpr s32 kChantCount = 6;   // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
+constexpr s32 kFigureCount = 13; // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
 
 struct Rgb
 {
@@ -23,6 +25,8 @@ struct AbeProfile
     std::string name;
     u8 skin = 0;
     u8 cloth = 0;
+    u8 figure = 0;
+    u8 chant = 0;
 };
 
 inline std::string CleanName(const std::string& in)
@@ -150,15 +154,21 @@ inline u16 RecolorPsx(u16 entry, s32 skin, s32 cloth)
 
 inline std::string FormatProfile(const AbeProfile& p)
 {
-    return p.name + "\n" + std::to_string(p.skin) + "\n" + std::to_string(p.cloth) + "\n";
+    return p.name + "\n" + std::to_string(p.skin) + "\n" + std::to_string(p.cloth) + "\n" + std::to_string(p.figure) + "\n" + std::to_string(p.chant) + "\n";
 }
 
 // false und out unveraendert, wenn der Text nicht passt.
 inline bool ParseProfile(const std::string& text, AbeProfile& out)
 {
-    const size_t a = text.find('\n');
-    const size_t b = a == std::string::npos ? a : text.find('\n', a + 1);
-    if (b == std::string::npos)
+    std::string line[5]; // Name, Haut, Hose, Figur, Chant; aeltere Dateien haben die letzten beiden nicht
+    size_t lines = 0;
+    for (size_t pos = 0; pos < text.size() && lines < 5; ++lines)
+    {
+        const size_t end = std::min(text.find('\n', pos), text.size());
+        line[lines] = text.substr(pos, end - pos);
+        pos = end + 1;
+    }
+    if (lines < 3)
     {
         return false;
     }
@@ -179,14 +189,23 @@ inline bool ParseProfile(const std::string& text, AbeProfile& out)
         }
         return digits > 0 ? v : -1;
     };
-    const std::string name = CleanName(text.substr(0, a));
-    const s32 skin = number(text.substr(a + 1, b - a - 1));
-    const s32 cloth = number(text.substr(b + 1));
-    if (name.empty() || skin < 0 || skin >= kColorCount || cloth < 0 || cloth >= kColorCount)
+    const std::string name = CleanName(line[0]);
+    const s32 limit[4] = {kColorCount, kColorCount, kFigureCount, kChantCount};
+    u8 value[4] = {};
+    for (size_t i = 0; i < 4 && i + 1 < lines; ++i)
+    {
+        const s32 v = number(line[i + 1]);
+        if (v < 0 || v >= limit[i])
+        {
+            return false;
+        }
+        value[i] = static_cast<u8>(v);
+    }
+    if (name.empty())
     {
         return false;
     }
-    out = {name, static_cast<u8>(skin), static_cast<u8>(cloth)};
+    out = {name, value[0], value[1], value[2], value[3]};
     return true;
 }
 
@@ -204,6 +223,17 @@ constexpr s32 kGridStepY = 28;
 constexpr s32 kGridColumns = 9;
 constexpr s32 kSwatchRadius = 11;
 constexpr s32 kReadyY = 430;
+constexpr s32 kTabCount = 4;
+constexpr s32 kTabWidth = 68;
+constexpr s32 kTabStep = 72;
+constexpr s32 kTabX = 56; // Mitte des ersten Reiters (linke Spalte)
+constexpr s32 kFigureColumns = 3;
+constexpr s32 kFigureWidth = 92;
+constexpr s32 kFigureHeight = 17;
+constexpr s32 kFigureStepX = 96;
+constexpr s32 kFigureX = 68; // Mitte des ersten Figurenknopfs (linke Spalte)
+constexpr s32 kFigureY = 342;
+constexpr s32 kFigureStepY = 18;
 } // namespace Layout
 
 enum class CreatorRow : u8
@@ -214,13 +244,58 @@ enum class CreatorRow : u8
     Ready
 };
 
+enum class CreatorTab : u8
+{
+    Skin,
+    Cloth,
+    Figure,
+    Chant
+};
+
 struct CreatorPlayer
 {
     AbeProfile profile;
     bool ready = false;
-    bool editCloth = false; // welcher Farbsatz gerade gewaehlt wird
+    CreatorTab tab = CreatorTab::Skin; // was gerade gewaehlt wird
     CreatorRow row = CreatorRow::Name;
-    s32 cursor = 0; // Farbe unter dem Tastaturzeiger
+    s32 cursor = 0; // Farbe bzw. Figur unter dem Tastaturzeiger
+
+    u8& Chosen()
+    {
+        switch (tab)
+        {
+            case CreatorTab::Skin:
+                return profile.skin;
+            case CreatorTab::Cloth:
+                return profile.cloth;
+            case CreatorTab::Figure:
+                return profile.figure;
+            default:
+                return profile.chant;
+        }
+    }
+
+    s32 Options() const
+    {
+        return tab == CreatorTab::Chant ? kChantCount : (tab == CreatorTab::Figure ? kFigureCount : kColorCount);
+    }
+
+    // Figuren und Effekte sind beschriftete Knoepfe, Farben runde Felder
+    bool Named() const
+    {
+        return tab == CreatorTab::Figure || tab == CreatorTab::Chant;
+    }
+
+    s32 Columns() const
+    {
+        return Named() ? Layout::kFigureColumns : Layout::kGridColumns;
+    }
+
+    void SelectTab(CreatorTab next)
+    {
+        tab = next;
+        cursor = Chosen();
+    }
 };
 
 struct Creator
@@ -246,9 +321,9 @@ struct Creator
     void Up()
     {
         CreatorPlayer& p = Current();
-        if (p.row == CreatorRow::Colors && p.cursor >= Layout::kGridColumns)
+        if (p.row == CreatorRow::Colors && p.cursor >= p.Columns())
         {
-            p.cursor -= Layout::kGridColumns;
+            p.cursor -= p.Columns();
         }
         else if (p.row != CreatorRow::Name)
         {
@@ -259,9 +334,9 @@ struct Creator
     void Down()
     {
         CreatorPlayer& p = Current();
-        if (p.row == CreatorRow::Colors && p.cursor + Layout::kGridColumns < kColorCount)
+        if (p.row == CreatorRow::Colors && p.cursor + p.Columns() < p.Options())
         {
-            p.cursor += Layout::kGridColumns;
+            p.cursor += p.Columns();
         }
         else if (p.row != CreatorRow::Ready)
         {
@@ -321,15 +396,15 @@ struct Creator
         }
     }
 
-    void Pick(s32 color)
+    void Pick(s32 option)
     {
         CreatorPlayer& p = Current();
-        if (color < 0 || color >= kColorCount)
+        if (option < 0 || option >= p.Options())
         {
             return;
         }
-        (p.editCloth ? p.profile.cloth : p.profile.skin) = static_cast<u8>(color);
-        p.cursor = color;
+        p.Chosen() = static_cast<u8>(option);
+        p.cursor = option;
         p.ready = false;
     }
 
@@ -357,10 +432,16 @@ struct Creator
         {
             p.row = CreatorRow::Name;
         }
-        else if (inside(mid - 119, kTabsY, 110, 30) || inside(mid + 9, kTabsY, 110, 30))
+        else if (inside(kTabX - kTabWidth / 2, kTabsY, (kTabCount - 1) * kTabStep + kTabWidth, 30))
         {
-            p.row = CreatorRow::Tabs;
-            p.editCloth = rx > mid;
+            for (s32 i = 0; i < kTabCount; ++i)
+            {
+                if (inside(kTabX + i * kTabStep - kTabWidth / 2, kTabsY, kTabWidth, 30))
+                {
+                    p.row = CreatorRow::Tabs;
+                    p.SelectTab(static_cast<CreatorTab>(i));
+                }
+            }
         }
         else if (inside(mid - 80, kReadyY, 160, 30))
         {
@@ -369,11 +450,14 @@ struct Creator
         }
         else
         {
-            for (s32 i = 0; i < kColorCount; ++i)
+            const bool figures = p.Named();
+            for (s32 i = 0; i < p.Options(); ++i)
             {
-                const s32 cx = kGridX + (i % kGridColumns) * kGridStepX;
-                const s32 cy = kGridY + (i / kGridColumns) * kGridStepY;
-                if (inside(cx - kSwatchRadius, cy - kSwatchRadius, 2 * kSwatchRadius + 1, 2 * kSwatchRadius + 1))
+                const s32 cx = figures ? kFigureX + (i % kFigureColumns) * kFigureStepX : kGridX + (i % kGridColumns) * kGridStepX;
+                const s32 cy = figures ? kFigureY + (i / kFigureColumns) * kFigureStepY : kGridY + (i / kGridColumns) * kGridStepY;
+                const s32 w = figures ? kFigureWidth : 2 * kSwatchRadius + 1;
+                const s32 h = figures ? kFigureHeight : 2 * kSwatchRadius + 1;
+                if (inside(cx - w / 2, cy - h / 2, w, h))
                 {
                     p.row = CreatorRow::Colors;
                     Pick(i);
@@ -389,11 +473,15 @@ private:
         CreatorPlayer& p = Current();
         if (p.row == CreatorRow::Tabs)
         {
-            p.editCloth = step > 0;
+            const s32 next = static_cast<s32>(p.tab) + step;
+            if (next >= 0 && next < Layout::kTabCount)
+            {
+                p.SelectTab(static_cast<CreatorTab>(next));
+            }
         }
         else if (p.row == CreatorRow::Colors)
         {
-            p.cursor = (p.cursor + step + kColorCount) % kColorCount;
+            p.cursor = (p.cursor + step + p.Options()) % p.Options();
         }
     }
 };
