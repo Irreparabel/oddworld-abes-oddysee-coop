@@ -172,6 +172,13 @@ struct Anim
 {
     std::vector<u16> pal;
     std::vector<Frame> frames;
+    s32 frameMs = 33;  // wie im Spiel: Takte je Bild (Kopf der Animation) bei 30 Takten je Sekunde
+    s32 loopStart = 0; // ab hier wiederholt sich die Animation
+
+    s32 Duration() const
+    {
+        return frameMs * static_cast<s32>(frames.size());
+    }
 };
 
 Anim LoadAnim(const char* ban, u32 table)
@@ -186,6 +193,8 @@ Anim LoadAnim(const char* ban, u32 table)
         return anim;
     }
     const s16 count = ReadAt<s16>(res, table + 2);
+    anim.frameMs = std::max<s32>(1, ReadAt<u16>(res, table)) * 1000 / 30;
+    anim.loopStart = ReadAt<s16>(res, table + 4);
     for (s32 i = 0; i < count; ++i)
     {
         const u32 info = ReadAt<u32>(res, table + 8 + 4 * i);
@@ -404,7 +413,14 @@ void DrawAbe(Canvas& cv, const Anim& anim, s32 ms, const AbeProfile& p, s32 x, s
     {
         return;
     }
-    const Frame& f = anim.frames[(ms / 250) % anim.frames.size()];
+    const s32 count = static_cast<s32>(anim.frames.size());
+    const s32 loop = anim.loopStart >= 0 && anim.loopStart < count ? anim.loopStart : 0;
+    s32 index = ms / anim.frameMs;
+    if (index >= count)
+    {
+        index = loop + (index - loop) % (count - loop);
+    }
+    const Frame& f = anim.frames[index];
     u32 pal[256];
     for (s32 i = 0; i < 256; ++i)
     {
@@ -473,7 +489,7 @@ void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32
             continue;
         }
 
-        const bool greeting = ms - helloSince[i] < 2700;
+        const bool greeting = ms - helloSince[i] < a.hello.Duration(); // Gruss genau einmal
         DrawAbe(cv, p.ready ? a.chant : (greeting ? a.hello : a.idle), p.ready || !greeting ? ms : ms - helloSince[i], p.profile, x, 252, 1.45f, i == 1);
         const Rgb nameColor = Netplay::NameColor(p.profile.skin);
         Text(cv, a, p.profile.name, x, 76, nameColor, 0.9f);
@@ -682,7 +698,7 @@ void CoopRunCreator()
             sProfiles.player[creator.local] = mine.profile;
             // etwa alle 250 ms senden: eine einzelne verlorene oder zu fruehe Meldung haelt niemanden fest
             CoopNetplayPollLobby();
-            if (frames % 8 == 0)
+            if (frames % 16 == 0)
             {
                 CoopNetplayShareProfile(mine.profile, mine.ready);
             }
@@ -719,7 +735,7 @@ void CoopRunCreator()
         {
             break;
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        std::this_thread::sleep_for(std::chrono::milliseconds(10)); // kurz genug, um kein 66-ms-Bild zu verschlucken
     }
 
     // Letzten Stand noch einmal senden, damit der Mitspieler "beide fertig" sicher sieht.
