@@ -27,7 +27,7 @@ When you start a new game, each player gives their Abe a **name** and picks a **
 
 <p align="center">
   <img src="docs/media/charakter-erstellung.png" width="49%" alt="Character creation: two Abes with name and colour selection">
-  <img src="docs/media/namen-im-spiel.png" width="49%" alt="Two differently coloured Abes with their names in the level">
+  <img src="docs/media/namen-im-spiel-v2.png" width="49%" alt="Two differently coloured Abes with their names in the level">
 </p>
 
 <p align="center"><i>Left: character creation. Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
