@@ -9,6 +9,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "Netplay/AbeFrameDecode.hpp"
 #include "Netplay/AbeProfile.hpp"
 #include "Netplay/ActiveCells.hpp"
 #include "Netplay/BotInput.hpp"
@@ -2851,4 +2852,27 @@ TEST(Protocol, ProfilRundreise)
     EXPECT_EQ(1, out.skin);
     EXPECT_EQ(8, out.cloth);
     EXPECT_EQ(1, out.ready);
+}
+
+// Token 1 (2 durchsichtig), 0x21 (2 Werte), 5, 6 -> dicht gepackt in 3 Byte
+TEST(AbeFrame, EntpacktGepackteUndEinzelneToken)
+{
+    const u32 group = 1u | (0x21u << 6) | (5u << 12) | (6u << 18);
+    const u8 data[] = {static_cast<u8>(group), static_cast<u8>(group >> 8), static_cast<u8>(group >> 16), 0x20, 7};
+    std::vector<u8> out(5, 0);
+    ASSERT_TRUE(Netplay::DecodeType3(data, sizeof(data), 6, out));
+    EXPECT_EQ((std::vector<u8>{0, 0, 5, 6, 7}), out);
+}
+
+TEST(AbeFrame, LehntUeberlaufUndKurzeDatenAb)
+{
+    const u8 lauf[] = {0x22, 1, 2}; // Lauf von 3 Werten, nur 2 da
+    std::vector<u8> out(8, 0);
+    EXPECT_FALSE(Netplay::DecodeType3(lauf, sizeof(lauf), 3, out));
+    const u8 skip[] = {0x1F, 0x1F}; // 64 Pixel in 8
+    EXPECT_FALSE(Netplay::DecodeType3(skip, sizeof(skip), 2, out));
+    const u8 schreiben[] = {0x21, 1, 2};
+    std::vector<u8> klein(1, 0);
+    EXPECT_FALSE(Netplay::DecodeType3(schreiben, sizeof(schreiben), 3, klein));
+    EXPECT_FALSE(Netplay::DecodeType3(lauf, sizeof(lauf), 0xFFFFFFFFu, out));
 }

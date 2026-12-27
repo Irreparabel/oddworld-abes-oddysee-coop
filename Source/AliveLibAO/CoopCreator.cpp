@@ -12,7 +12,6 @@
 
 #include "logger.hpp"
 #include "Abe.hpp"
-#include "Compression.hpp"
 #include "CoopNetplay.hpp"
 #include "CoopState.hpp"
 #include "Font.hpp"
@@ -20,6 +19,7 @@
 #include "Game.hpp"
 #include "Sys.hpp"
 #include "../AliveLibCommon/Sys_common.hpp"
+#include "../AliveLibCommon/Netplay/AbeFrameDecode.hpp"
 #include "../AliveLibAE/Renderer/IRenderer.hpp"
 
 namespace AO {
@@ -98,7 +98,7 @@ template <class T>
 T ReadAt(const Bytes& b, size_t pos)
 {
     T v{};
-    if (pos + sizeof(T) <= b.size())
+    if (pos <= b.size() && b.size() - pos >= sizeof(T)) // ohne Ueberlauf in 32 Bit
     {
         std::memcpy(&v, b.data() + pos, sizeof(T));
     }
@@ -202,12 +202,12 @@ Anim LoadAnim(const char* ban, u32 table)
         f.y = ReadAt<s16>(res, info + 10);
         const s32 stride = (f.w + 3) & ~3;
         const u32 total = ReadAt<u32>(res, header + 8);
-        if (header + 12 + total > res.size())
+        const size_t stream = static_cast<size_t>(header) + 12;
+        std::vector<u8> raw(stride * f.h, 0);
+        if (header >= res.size() || stream > res.size() || !Netplay::DecodeType3(res.data() + stream, res.size() - stream, total, raw))
         {
             return Anim{};
         }
-        std::vector<u8> raw(stride * f.h + 512, 0);
-        Decompress_Type_3_4031E0(&res[header + 12], raw.data(), static_cast<s32>(total), stride * f.h);
         f.pixels.resize(f.w * f.h);
         for (s32 y = 0; y < f.h; ++y)
         {
