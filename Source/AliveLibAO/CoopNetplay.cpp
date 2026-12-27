@@ -15,6 +15,7 @@
 #include "Game.hpp"
 #include "Sys.hpp"
 #include "PathData.hpp"
+#include "CoopCreator.hpp"
 #include "CoopState.hpp"
 #include "CoopTravel.hpp"
 #include "GameAutoPlayer.hpp"
@@ -478,6 +479,11 @@ public:
         }
         DrainOutsideSession();
         UpdateTitle();
+        if (Connected() && !mProfileSent)
+        {
+            mProfileSent = true;
+            ShareProfile(CoopProfile(IsHost() ? 0u : 1u), false);
+        }
     }
 
     bool Connected() const
@@ -495,6 +501,37 @@ public:
     bool HostLoadsSave() const
     {
         return !IsHost() && !mInSession && mPendingStart && mPendingStart->loadSave != 0;
+    }
+
+    bool WantsCreator() const
+    {
+        const bool loading = IsHost() ? !mSaveToLoad.empty() : HostLoadsSave();
+        return !mArgs.batch && mArgs.botSeed == 0 && !loading;
+    }
+
+    bool HostStarted() const
+    {
+        return !IsHost() && mPendingStart != nullptr;
+    }
+
+    void ShareProfile(const Netplay::AbeProfile& profile, bool ready)
+    {
+        Netplay::ProfileMsg msg{};
+        std::memcpy(msg.name.data(), profile.name.data(), std::min(profile.name.size(), msg.name.size()));
+        msg.skin = profile.skin;
+        msg.cloth = profile.cloth;
+        msg.ready = ready ? 1 : 0;
+        mNet->Send(msg); // ohne Verbindung ohne Wirkung
+    }
+
+    static void ReceiveProfile(const Netplay::ProfileMsg& msg)
+    {
+        const auto end = std::find(msg.name.begin(), msg.name.end(), '\0');
+        const Netplay::AbeProfile profile{
+            Netplay::CleanName(std::string(msg.name.begin(), end)),
+            static_cast<u8>(msg.skin < Netplay::kColorCount ? msg.skin : 0),
+            static_cast<u8>(msg.cloth < Netplay::kColorCount ? msg.cloth : 0)};
+        CoopSetPartnerProfile(profile, msg.ready != 0);
     }
 
     void BeginSession(Netplay::MenuStartFields& fields, std::vector<u8>& save)
@@ -771,6 +808,10 @@ private:
             {
                 Desync(ds->simFrame, false);
             }
+            else if (const auto* profile = std::get_if<Netplay::ProfileMsg>(&m))
+            {
+                ReceiveProfile(*profile);
+            }
             else if (std::holds_alternative<Netplay::SaveChunk>(m))
             {
                 LOG_ERROR("NETPLAY: Spielstand mitten in der Sitzung");
@@ -810,6 +851,10 @@ private:
                     mNet->Close(0);
                     Fail(kTextInvalid);
                 }
+            }
+            else if (const auto* profile = std::get_if<Netplay::ProfileMsg>(&m))
+            {
+                ReceiveProfile(*profile);
             }
             else if (!mEnded)
             {
@@ -980,6 +1025,7 @@ private:
     u32 mTicks = 0;
     Netplay::StateHasher mInputHash;
     bool mSummaryWritten = false;
+    bool mProfileSent = false;
     bool mLoadBlockedSeen = false; // Ladeschutz hat einmal gegriffen (-netbot_menu_load)
     u32 mBotAskedTicks = 0;        // -netbot_answer: Takte, die die Frage an den lokalen Slot offen ist
     std::string mTitleNote;
@@ -1115,6 +1161,37 @@ void CoopNetplayReportLoadBlocked()
 bool CoopNetplayBotMenuLoad()
 {
     return sDriver && sDriver->BotMenuLoadPending();
+}
+
+bool CoopNetplayWantsCreator()
+{
+    return sDriver && sDriver->WantsCreator();
+}
+
+bool CoopNetplayConnected()
+{
+    return sDriver && sDriver->Connected();
+}
+
+bool CoopNetplayHostStarted()
+{
+    return sDriver && sDriver->HostStarted();
+}
+
+void CoopNetplayPollLobby()
+{
+    if (sDriver && !sDriver->InSession())
+    {
+        sDriver->LobbyUpdate();
+    }
+}
+
+void CoopNetplayShareProfile(const Netplay::AbeProfile& profile, bool ready)
+{
+    if (sDriver)
+    {
+        sDriver->ShareProfile(profile, ready);
+    }
 }
 
 bool CoopNetplayAutoStartNewGame()

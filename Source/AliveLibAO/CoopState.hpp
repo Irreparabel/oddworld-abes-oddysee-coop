@@ -272,25 +272,4 @@ void CoopRelease(ExclusiveLock& lock, const Abe* hero);
 // Muss VOR Unregister() laufen, danach ist der Slot des Helden nicht mehr zu ermitteln.
 void CoopOnHeroGone(u32 slot);
 
-// COOP: Faerbt Abe 2 waehrend seines Renders ein. field_10_anim.field_8_r/g/b taugen dafuer nicht,
-// weil BaseAnimatedWithPhysicsGameObject::VRender sie jedes Bild aus field_C0_r/C2_g/C4_b neu setzt;
-// die Level-Tints (SetTint_418750) schreiben dieselben Felder bei Levelwechsel neu.
-// Deshalb: Felder fuer die Dauer des Renders absenken und danach wiederherstellen.
-class CoopHeroTintScope final
-{
-public:
-    explicit CoopHeroTintScope(Abe& abe);
-    ~CoopHeroTintScope();
-
-    CoopHeroTintScope(const CoopHeroTintScope&) = delete;
-    CoopHeroTintScope& operator=(const CoopHeroTintScope&) = delete;
-
-private:
-    Abe& mAbe;
-    bool mApplied = false;
-    s16 mR = 0;
-    s16 mG = 0;
-    s16 mB = 0;
-};
-
 } // namespace AO

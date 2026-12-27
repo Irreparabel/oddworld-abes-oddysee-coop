@@ -31,6 +31,9 @@ struct Font_AtlasEntry final
 };
 ALIVE_ASSERT_SIZEOF(Font_AtlasEntry, 0x4);
 
+// COOP: auch vom Erstellungsbildschirm benutzt
+extern const Font_AtlasEntry sFont1Atlas_4C56E8[116];
+
 class FontContext
 {
 public:

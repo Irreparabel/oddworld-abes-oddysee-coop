@@ -64,6 +64,7 @@
 
 #include "TestAnimation.hpp"
 #if NETPLAY_COOP
+#include "CoopCreator.hpp"
 #include "CoopState.hpp" // COOP:
 #include "CoopTravel.hpp" // COOP: Task 11
 #include "CoopView.hpp" // COOP: Todesblende des Helden
@@ -1510,7 +1511,7 @@ void Abe::vUpdate_41FDB0()
 void Abe::vRender_420F30(PrimHeader** ppOt)
 {
 #if NETPLAY_COOP
-    CoopHeroTintScope coopTint(*this); // COOP: Abe 2 einfaerben, Felder werden am Funktionsende wiederhergestellt
+    CoopApplyHeroColors(*this); // COOP: Palette in den gewaehlten Farben
 #endif
 
     // When in death shrivel don't reset scale else can't shrivel into a black blob

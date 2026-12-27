@@ -235,7 +235,7 @@ struct NetSession::Impl
     void OnPartnerMessage(const Message& m)
     {
         bool allowed = false;
-        if (std::holds_alternative<InputMsg>(m) || std::holds_alternative<ChecksumMsg>(m) || std::holds_alternative<DesyncMsg>(m) || std::holds_alternative<Bye>(m))
+        if (std::holds_alternative<InputMsg>(m) || std::holds_alternative<ChecksumMsg>(m) || std::holds_alternative<DesyncMsg>(m) || std::holds_alternative<Bye>(m) || std::holds_alternative<ProfileMsg>(m))
         {
             allowed = true;
         }

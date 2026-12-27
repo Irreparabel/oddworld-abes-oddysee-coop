@@ -1092,31 +1092,6 @@ s32 CoopBorderIntent(u32 slot)
     return slot < kMaxCoopPlayers ? Coop().mBorderIntent[slot] : 0;
 }
 
-CoopHeroTintScope::CoopHeroTintScope(Abe& abe)
-    : mAbe(abe)
-    , mR(abe.field_C0_r)
-    , mG(abe.field_C2_g)
-    , mB(abe.field_C4_b)
-{
-    if (Coop().mPlayers.SlotOf(&abe) == kSecondHeroSlot)
-    {
-        // Rot bleibt, Gruen und Blau werden halbiert: Abe 2 wirkt rot.
-        mAbe.field_C2_g = static_cast<s16>(mG / 2);
-        mAbe.field_C4_b = static_cast<s16>(mB / 2);
-        mApplied = true;
-    }
-}
-
-CoopHeroTintScope::~CoopHeroTintScope()
-{
-    if (mApplied)
-    {
-        mAbe.field_C0_r = mR;
-        mAbe.field_C2_g = mG;
-        mAbe.field_C4_b = mB;
-    }
-}
-
 void CoopSaveHeroSnapshot(u32 slot, const Abe& hero)
 {
     if (slot >= kMaxCoopPlayers)

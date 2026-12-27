@@ -27,6 +27,7 @@
 #include "../AliveLibAE/Io.hpp"
 #if NETPLAY_COOP
 #include "CoopState.hpp" // COOP:
+#include "CoopCreator.hpp" // COOP:
 #include "CoopNetplay.hpp" // COOP:
 #endif
 
@@ -2136,6 +2137,13 @@ void Menu::Loading_Update_47B870()
 
 void Menu::NewGameStart_47B9C0()
 {
+#if NETPLAY_COOP
+    if (!gAttract_507698)
+    {
+        CoopRunCreator(); // COOP: Name und Farbe waehlen, vor der Sitzungsschranke
+    }
+#endif
+
     if (!sActiveHero_507678)
     {
         sActiveHero_507678 = ao_new<Abe>();

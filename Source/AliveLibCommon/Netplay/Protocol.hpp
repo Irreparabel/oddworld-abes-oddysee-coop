@@ -13,7 +13,7 @@
 namespace Netplay {
 
 constexpr u32 kMagic = 0x43454241; // "ABEC"
-constexpr u16 kProtocolVersion = 5; // 5: Spielstand laden (SaveChunk, loadSave in StartSession)
+constexpr u16 kProtocolVersion = 6; // 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
 // // 2: Sitzungscode (Challenge/Auth), Sitzungsnummer in Checksum/Desync; 3: freeRoam in StartSession;
                                     // 4: frei ist Standard, ein Host ohne Schalter schickt freeRoam=1 (-coop_leash: 0)
 
@@ -29,7 +29,8 @@ enum class MsgType : u8
     Bye,
     Challenge, // Host -> Gast nach passendem Hello
     Auth,      // Gast -> Host: HMAC-SHA256(Sitzungscode, Nonce)
-    SaveChunk  // Host -> Gast vor StartSession: ein Stueck des zu ladenden Spielstands
+    SaveChunk, // Host -> Gast vor StartSession: ein Stueck des zu ladenden Spielstands
+    Profile    // beide Richtungen ausserhalb der Sitzung: Name, Farben, fertig
 };
 
 enum class RejectReason : u8
@@ -120,8 +121,16 @@ struct SaveChunk
     std::array<u8, kSaveChunkSize> data;
 };
 
+struct ProfileMsg
+{
+    std::array<char, 12> name; // mit Nullen aufgefuellt; der Empfaenger filtert
+    u8 skin;
+    u8 cloth;
+    u8 ready;
+};
+
 // Reihenfolge wie MsgType.
-using Message = std::variant<Hello, Welcome, Reject, StartSession, InputMsg, ChecksumMsg, DesyncMsg, Bye, Challenge, AuthMsg, SaveChunk>;
+using Message = std::variant<Hello, Welcome, Reject, StartSession, InputMsg, ChecksumMsg, DesyncMsg, Bye, Challenge, AuthMsg, SaveChunk, ProfileMsg>;
 
 namespace Detail {
 
@@ -266,6 +275,16 @@ inline std::vector<u8> Encode(const Message& m)
                     w.Put(value);
                 }
             }
+            else if constexpr (std::is_same_v<T, ProfileMsg>)
+            {
+                for (const char value : msg.name)
+                {
+                    w.Put(static_cast<u8>(value));
+                }
+                w.Put(msg.skin);
+                w.Put(msg.cloth);
+                w.Put(msg.ready);
+            }
             else
             {
                 static_assert(std::is_same_v<T, Bye>, "Nachrichtentyp ohne Kodierung");
@@ -394,6 +413,21 @@ inline bool Decode(const u8* data, size_t len, Message& out)
             {
                 r.Get(value);
             }
+            result = msg;
+            break;
+        }
+        case MsgType::Profile:
+        {
+            ProfileMsg msg{};
+            for (char& value : msg.name)
+            {
+                u8 byte = 0;
+                r.Get(byte);
+                value = static_cast<char>(byte);
+            }
+            r.Get(msg.skin);
+            r.Get(msg.cloth);
+            r.Get(msg.ready);
             result = msg;
             break;
         }

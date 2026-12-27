@@ -1,5 +1,22 @@
 # Lokaler Zwei-Spieler-Coop: Spielbarkeitsbefunde
 
+## Charakter-Erstellung
+
+Bei "Neues Spiel" (Coop-Build) kommt zuerst "Wer bist du?": jeder gibt seinem Abe einen Namen
+(max. 12 Zeichen) und waehlt Haut- und Hosenfarbe. Der Name steht im Spiel ueber der Figur.
+
+| Aktion | Tastatur | Gamepad | Maus |
+| --- | --- | --- | --- |
+| Feld wechseln | Pfeiltasten | Steuerkreuz | - |
+| Auswaehlen | Enter | A | Klick |
+| FERTIG umschalten | Enter auf FERTIG | Start | Klick |
+| Name | tippen, Ruecktaste | (nur Tastatur) | - |
+| Spalte wechseln (lokal zu zweit) | Tab | - | Klick |
+
+Im Netzwerkspiel bedient jeder nur seine Spalte; es geht los, wenn beide FERTIG sind. Beim Laden
+eines Spielstands kommt der Bildschirm nicht, es gilt die letzte Wahl (`abe_profil.txt` im
+Spielordner). Protokollversion 6: beide brauchen denselben Stand.
+
 ## Netzwerkspiel: frei im selben Abschnitt (Standard)
 
 Stand 20.12.2026, Plan `docs/superpowers/plans/2026-12-19-frei-im-abschnitt.md`.

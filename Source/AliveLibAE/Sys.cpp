@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Sys.hpp"
+#include "../AliveLibCommon/Sys_common.hpp"
 #include "Function.hpp"
 #include "Input.hpp"
 #include <assert.h>
@@ -1039,6 +1040,11 @@ EXPORT s8 CC Sys_PumpMessages_4EE4F4()
     // inputs. Any attempt to quit while playing back is an instant quit to avoid desyncs.
     while (SDL_PollEvent(&event))
     {
+        if (gSysEventHook && gSysEventHook(event))
+        {
+            continue;
+        }
+
     #if AUTO_SWITCH_CONTROLLER // OG Change - Automatically switches active controller (gamepad/keyboard)
         // Auto switch off during recording or playback as reading the ini
         // file at random times will desync.

@@ -81,3 +81,9 @@ inline void Alive_Show_ErrorMsg(const char_type* msg)
 [[noreturn]] void ALIVE_FATAL(const char_type* errMsg);
 
 u32 SYS_GetTicks();
+
+// COOP: faengt SDL-Ereignisse vor dem Spiel ab (Erstellungsbildschirm); true = verbraucht.
+#if USE_SDL3
+union SDL_Event;
+extern bool (*gSysEventHook)(const SDL_Event&);
+#endif

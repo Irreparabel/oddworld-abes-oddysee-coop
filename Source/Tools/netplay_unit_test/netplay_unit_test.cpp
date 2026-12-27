@@ -9,6 +9,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "Netplay/AbeProfile.hpp"
 #include "Netplay/ActiveCells.hpp"
 #include "Netplay/BotInput.hpp"
 #include "Netplay/CameraCell.hpp"
@@ -1068,7 +1069,7 @@ TEST(Protocol, UebrigeNachrichtenRundreise) {
 }
 
 TEST(Protocol, ProtokollVersionFuenfMitSpielstand) {
-    EXPECT_EQ(5, Netplay::kProtocolVersion);
+    EXPECT_EQ(6, Netplay::kProtocolVersion);
 }
 
 TEST(Protocol, ChallengeUndAuthRundreise) {
@@ -2713,4 +2714,141 @@ TEST(SaveTransfer, Teil0BeginntVonVorn) {
         ASSERT_TRUE(a.Add(c));
     }
     EXPECT_EQ(data, a.Data());
+}
+
+// ---- Charakter-Erstellung ----
+
+TEST(AbeProfil, NameWirdGefiltertUndGekuerzt)
+{
+    EXPECT_EQ("ABE 2!", Netplay::CleanName("abe 2!"));
+    EXPECT_EQ("AB", Netplay::CleanName("a\n\x01_b"));
+    EXPECT_EQ(12u, Netplay::CleanName("abcdefghijklmnop").size());
+}
+
+TEST(AbeProfil, OriginalfarbeAendertNichts)
+{
+    for (const u16 c : {u16(0), u16(0x03E0), u16(0x7C1F), u16(0x8123)})
+    {
+        EXPECT_EQ(c, Netplay::RecolorPsx(c, 0, 0));
+    }
+}
+
+TEST(AbeProfil, HautUndHoseWerdenGetrenntGefaerbt)
+{
+    const u16 haut = (20 << 5) | (20 << 10);  // tuerkis
+    const u16 hose = 16 | (8 << 5);           // braun
+    const u16 rot = Netplay::RecolorPsx(haut, 1, 0);
+    EXPECT_GT(rot & 31, (rot >> 5) & 31);
+    EXPECT_GT(rot & 31, (rot >> 10) & 31);
+    EXPECT_EQ(hose, Netplay::RecolorPsx(hose, 1, 0));
+    EXPECT_EQ(haut, Netplay::RecolorPsx(haut, 0, 1));
+    EXPECT_NE(hose, Netplay::RecolorPsx(hose, 0, 9));
+}
+
+TEST(AbeProfil, DurchsichtigBleibtUndNichtsWirdDurchsichtig)
+{
+    EXPECT_EQ(0, Netplay::RecolorPsx(0, 1, 1));
+    // schwarz gefaerbt darf nicht zu 0 (durchsichtig) werden
+    EXPECT_NE(0, Netplay::RecolorPsx(1 << 10, 26, 26));
+    EXPECT_EQ(0x8000, Netplay::RecolorPsx(0x8000 | (20 << 5), 1, 0) & 0x8000);
+}
+
+TEST(AbeProfil, DateiRundreiseUndKaputteDatei)
+{
+    const Netplay::AbeProfile p{"MUDO", 3, 8};
+    Netplay::AbeProfile q{"ABE", 0, 0};
+    EXPECT_TRUE(Netplay::ParseProfile(Netplay::FormatProfile(p), q));
+    EXPECT_EQ("MUDO", q.name);
+    EXPECT_EQ(3, q.skin);
+    EXPECT_EQ(8, q.cloth);
+    Netplay::AbeProfile r{"ABE", 1, 2};
+    EXPECT_FALSE(Netplay::ParseProfile("murks", r));
+    EXPECT_FALSE(Netplay::ParseProfile("X\n99\n0\n", r));
+    EXPECT_EQ("ABE", r.name);
+}
+
+TEST(Ersteller, TastaturWaehltHautfarbe)
+{
+    Netplay::Creator c;
+    c.Down(); // HAUT/HOSE
+    c.Down(); // Farben
+    c.Right();
+    c.Confirm();
+    EXPECT_EQ(1, c.player[0].profile.skin);
+    EXPECT_EQ(0, c.player[0].profile.cloth);
+}
+
+TEST(Ersteller, HoseUmschaltenUndFertig)
+{
+    Netplay::Creator c;
+    c.Down();
+    c.Right();
+    c.Confirm(); // HOSE
+    c.Down(); // zweite Farbzeile
+    c.Confirm();
+    EXPECT_EQ(9, c.player[0].profile.cloth);
+    c.Down();
+    c.Down();
+    c.Down(); // FERTIG
+    c.Confirm();
+    EXPECT_TRUE(c.player[0].ready);
+}
+
+TEST(Ersteller, TippenAendertNamenUndNimmtFertigZurueck)
+{
+    Netplay::Creator c;
+    c.player[0].ready = true;
+    c.Backspace();
+    c.Type('x');
+    EXPECT_EQ("ABX", c.player[0].profile.name);
+    EXPECT_FALSE(c.player[0].ready);
+}
+
+TEST(Ersteller, LeererNameIstNichtFertig)
+{
+    Netplay::Creator c;
+    for (int i = 0; i < 5; ++i)
+    {
+        c.Backspace();
+    }
+    c.ToggleReady();
+    EXPECT_FALSE(c.player[0].ready);
+}
+
+TEST(Ersteller, MausTrifftFarbeUndImNetzNurDieEigeneSpalte)
+{
+    Netplay::Creator c;
+    c.online = true;
+    c.local = 1;
+    c.active = 1;
+    c.Click(36 + 32, 346); // linke Spalte: gehoert dem Host
+    EXPECT_EQ(0, c.player[0].profile.skin);
+    c.Click(348 + 32, 346); // rechte Spalte, zweite Farbe
+    EXPECT_EQ(1, c.player[1].profile.skin);
+}
+
+TEST(Ersteller, LokalWechseltMitTabDieSpalte)
+{
+    Netplay::Creator c;
+    c.SwitchPlayer();
+    c.Type('z');
+    EXPECT_EQ(1, c.active);
+    EXPECT_EQ("MUDOZ", c.player[1].profile.name);
+}
+
+TEST(Protocol, ProfilRundreise)
+{
+    Netplay::ProfileMsg in{};
+    std::memcpy(in.name.data(), "MUDO", 4);
+    in.skin = 1;
+    in.cloth = 8;
+    in.ready = 1;
+    const auto bytes = Netplay::Encode(in);
+    Netplay::Message m;
+    ASSERT_TRUE(Netplay::Decode(bytes.data(), bytes.size(), m));
+    const auto& out = std::get<Netplay::ProfileMsg>(m);
+    EXPECT_EQ(in.name, out.name);
+    EXPECT_EQ(1, out.skin);
+    EXPECT_EQ(8, out.cloth);
+    EXPECT_EQ(1, out.ready);
 }
