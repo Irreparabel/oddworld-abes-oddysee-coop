@@ -24,7 +24,7 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. Online, you see the other player's choice live, and the game starts once both are ready.
 
 <p align="center">
-  <img src="docs/media/charakter-erstellung-v2.png" width="49%" alt="Character creation with the tabs for skin colour, pants, figure and chant">
+  <img src="docs/media/charakter-erstellung-v3.png" width="49%" alt="Character creation: Scrab hunter and RuptureFarms butcher, both with the ghost birds chant effect">
   <img src="docs/media/namen-im-spiel-v2.png" width="49%" alt="Two differently coloured Abes with their names in the level">
 </p>
 
