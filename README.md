@@ -25,13 +25,14 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 
 When you start a new game, each player gives their Abe a **name** and picks a **skin colour** and **pants colour** from 27 options. Online, you see the other player's choice live, and the game starts once both are ready.
 
-![Character creation: two Abes with name and colour selection](docs/media/charakter-erstellung.png)
+<p align="center">
+  <img src="docs/media/charakter-erstellung.png" width="49%" alt="Character creation: two Abes with name and colour selection">
+  <img src="docs/media/namen-im-spiel.png" width="49%" alt="Two differently coloured Abes with their names in the level">
+</p>
 
-In the game, each name floats above its Abe in the chosen colour.
+<p align="center"><i>Left: character creation. Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-![Two differently coloured Abes with their names in the level](docs/media/namen-im-spiel.png)
-
-*The screen is currently in German.*
+<p align="center"><i>The screen is currently in German.</i></p>
 
 ---
 
