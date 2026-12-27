@@ -1225,7 +1225,13 @@ void Mudokon::RemoveAlerted()
 bool Mudokon::CoopMayAnswerHello()
 {
     // COOP: Mit zwei Abes antwortet jeder freie Mudokon im Bild.
-    return CoopMudokonGroups() || (sAlertedMudCount_507B90 == 0 && IAmNearestToAbe_440120());
+#if NETPLAY_COOP
+    if (CoopMudokonGroups())
+    {
+        return true;
+    }
+#endif
+    return sAlertedMudCount_507B90 == 0 && IAmNearestToAbe_440120();
 }
 
 bool Mudokon::CoopIsWaiting() const
@@ -4056,7 +4062,11 @@ s16 Mudokon::Brain_ListeningToAbe_10_440300()
                     field_A8_xpos,
                     field_AC_ypos,
                     1)
+#if NETPLAY_COOP
                 && (CoopMudokonGroups() || sAlertedMudCount_507B90 <= 1))
+#else
+                && sAlertedMudCount_507B90 <= 1)
+#endif
             {
                 if (!VIsFacingMe(sActiveHero_507678))
                 {
