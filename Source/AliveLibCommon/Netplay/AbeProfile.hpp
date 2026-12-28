@@ -18,33 +18,23 @@ constexpr s32 kThemeCount = 5;
 constexpr s32 kPerTheme = 6;
 constexpr s32 kClassicChants = 6;
 constexpr s32 kClassicFigures = 13;
-// Danach Themes nur mit Figuren, eine Seite je Theme. Sie haben keine Faehigkeit und bringen einen vorhandenen Effekt mit.
+// Danach zehn neuere Themes mit je fuenf Figuren. Jede hat ihren eigenen Effekt; Faehigkeiten haben bisher nur die
+// ersten kAbilityThemes davon.
 constexpr s32 kLookThemeCount = 10;
 constexpr s32 kPerLookTheme = 5;
+constexpr s32 kAbilityThemes = 1;
 constexpr s32 kFirstLookFigure = kClassicFigures + kThemeCount * kPerTheme;
-constexpr s32 kChantPages = 1 + kThemeCount;
-constexpr s32 kPageCount = kChantPages + kLookThemeCount; // Seiten der Figuren
-constexpr s32 kChantCount = kClassicChants + kThemeCount * kPerTheme;    // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
+constexpr s32 kFirstLookChant = kClassicChants + kThemeCount * kPerTheme;
+constexpr s32 kFirstLookPage = 1 + kThemeCount;
+constexpr s32 kPageCount = kFirstLookPage + kLookThemeCount; // Seiten der Figuren und der Effekte
+constexpr s32 kChantPages = kPageCount;
+constexpr s32 kChantCount = kFirstLookChant + kLookThemeCount * kPerLookTheme; // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
 constexpr s32 kFigureCount = kFirstLookFigure + kLookThemeCount * kPerLookTheme; // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
 
 // Effekt, den eine Figur beim Auswaehlen mitbringt (danach aenderbar); klassische Figuren lassen ihn, wie er ist (-1).
 constexpr s32 ChantOf(s32 figure)
 {
-    constexpr u8 kLook[kLookThemeCount * kPerLookTheme] = {
-        34, 27, 15, 8, 21, // WELTRAUM
-        17, 4, 5, 8, 11, // MITTELALTER
-        31, 22, 3, 1, 10, // WILDER WESTEN
-        33, 2, 19, 15, 3, // DSCHUNGEL
-        14, 4, 13, 28, 16, // SUESSIGKEITEN
-        4, 21, 2, 33, 28, // ZIRKUS
-        29, 7, 10, 23, 6, // JAPAN
-        19, 5, 17, 30, 35, // GRIECHENLAND
-        8, 22, 1, 23, 6, // GARTEN
-        2, 5, 16, 3, 12, // URZEIT
-    };
-    return figure < kClassicFigures || figure >= kFigureCount ? -1
-         : figure < kFirstLookFigure                         ? kClassicChants + figure - kClassicFigures
-                                                             : kLook[figure - kFirstLookFigure];
+    return figure < kClassicFigures || figure >= kFigureCount ? -1 : kClassicChants + figure - kClassicFigures;
 }
 
 struct Rgb
@@ -346,7 +336,7 @@ struct CreatorPlayer
         {
             return 0;
         }
-        return page < kChantPages ? Classic() + (page - 1) * kPerTheme : kFirstLookFigure + (page - kChantPages) * kPerLookTheme;
+        return page < kFirstLookPage ? Classic() + (page - 1) * kPerTheme : Classic() + kThemeCount * kPerTheme + (page - kFirstLookPage) * kPerLookTheme;
     }
 
     s32 End() const
@@ -355,7 +345,7 @@ struct CreatorPlayer
         {
             return Options();
         }
-        return page == 0 ? Classic() : First() + (page < kChantPages ? kPerTheme : kPerLookTheme);
+        return page == 0 ? Classic() : First() + (page < kFirstLookPage ? kPerTheme : kPerLookTheme);
     }
 
     s32 Pages() const

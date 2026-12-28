@@ -38,7 +38,16 @@ enum class Hue : u8
     Weiss,
     Grau,
     Braun,
-    Haut
+    Haut,
+    Eis,
+    Feuer,
+    Schleim,
+    Rosa,
+    Creme,
+    Ocker,
+    Stein,
+    Marmor,
+    Knochen
 };
 
 using Shape = std::vector<Vec>;
@@ -172,6 +181,15 @@ public:
             {{130, 140, 160}, {36, 42, 56}},
             {{150, 92, 44}, {60, 30, 8}},
             {{225, 170, 120}, {90, 50, 20}},
+            {{150, 230, 255}, {30, 90, 170}},
+            {{255, 170, 60}, {190, 50, 4}},
+            {{120, 235, 60}, {30, 110, 10}},
+            {{255, 150, 210}, {150, 40, 100}},
+            {{255, 236, 200}, {120, 80, 40}},
+            {{220, 120, 50}, {90, 36, 8}},
+            {{150, 165, 150}, {40, 56, 44}},
+            {{225, 225, 215}, {70, 80, 100}},
+            {{240, 230, 200}, {90, 70, 40}},
         };
         const Pair& p = kHues[static_cast<s32>(hue)];
         return Custom(static_cast<s32>(hue) * 2 + (front ? 1 : 0), p.core, p.glow, blur, gain, front);

@@ -1076,7 +1076,7 @@ TEST(Protocol, UebrigeNachrichtenRundreise) {
 }
 
 TEST(Protocol, ProtokollVersionZehnMitFiguren) {
-    EXPECT_EQ(10, Netplay::kProtocolVersion);
+    EXPECT_EQ(11, Netplay::kProtocolVersion);
 }
 
 TEST(Protocol, ChallengeUndAuthRundreise) {
@@ -2797,7 +2797,7 @@ TEST(AbeProfil, ChantInDateiUndAlteDateiOhneChant)
     ASSERT_TRUE(Netplay::ParseProfile("ABE\n2\n4\n7\n", q)); // Stand vor den Effekten
     EXPECT_EQ(7, q.figure);
     EXPECT_EQ(0, q.chant);
-    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n7\n36\n", q));
+    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n7\n86\n", q));
 }
 
 namespace {
@@ -2809,7 +2809,7 @@ void AlleKnoepfe(Netplay::Creator& c, int tab, int count, int classic, const u8&
     int n = 0;
     for (int page = 0; page < c.player[1].Pages(); ++page)
     {
-        const int end = page == 0 ? classic : n + (page < Netplay::kChantPages ? Netplay::kPerTheme : Netplay::kPerLookTheme);
+        const int end = page == 0 ? classic : n + (page < Netplay::kFirstLookPage ? Netplay::kPerTheme : Netplay::kPerLookTheme);
         for (int i = 0; n < end; ++n, ++i)
         {
             c.Click(312 + L::kFigureX + (i % 3) * L::kFigureStepX, L::kFigureY + (i / 3) * L::kFigureStepY);
@@ -2866,12 +2866,15 @@ TEST(Ersteller, FigurenBringenGueltigeChantsMit)
     EXPECT_EQ(-1, Netplay::ChantOf(0));
     EXPECT_EQ(-1, Netplay::ChantOf(Netplay::kClassicFigures - 1));
     EXPECT_EQ(Netplay::kClassicChants, Netplay::ChantOf(Netplay::kClassicFigures));
-    EXPECT_EQ(Netplay::kChantCount - 1, Netplay::ChantOf(Netplay::kFirstLookFigure - 1));
+    EXPECT_EQ(Netplay::kFirstLookChant - 1, Netplay::ChantOf(Netplay::kFirstLookFigure - 1));
+    const int own = Netplay::kFirstLookFigure + Netplay::kAbilityThemes * Netplay::kPerLookTheme;
+    EXPECT_EQ(Netplay::kFirstLookChant, Netplay::ChantOf(Netplay::kFirstLookFigure));
+    EXPECT_EQ(Netplay::kChantCount - 1, Netplay::ChantOf(Netplay::kFigureCount - 1));
     for (int f = Netplay::kFirstLookFigure; f < Netplay::kFigureCount; ++f)
     {
         EXPECT_GT(Netplay::ChantOf(f), 0) << f;
         EXPECT_LT(Netplay::ChantOf(f), Netplay::kChantCount) << f;
-        EXPECT_EQ(Netplay::Ability::None, Netplay::AbilityOf(f)) << f; // nur Aussehen
+        EXPECT_EQ(f >= own, Netplay::AbilityOf(f) == Netplay::Ability::None) << f; // die spaeteren noch nicht
     }
     EXPECT_EQ(-1, Netplay::ChantOf(Netplay::kFigureCount));
 }
@@ -2911,6 +2914,11 @@ TEST(Faehigkeit, JedeThemeFigurNachDerErstenHatIhreEigene)
             EXPECT_EQ(next++, static_cast<int>(Netplay::AbilityOf(f)));
             EXPECT_STRNE("", Netplay::InfoOf(Netplay::AbilityOf(f)).name);
         }
+    }
+    for (int f = Netplay::kFirstLookFigure; f < Netplay::kFirstLookFigure + Netplay::kAbilityThemes * Netplay::kPerLookTheme; ++f)
+    {
+        EXPECT_EQ(next++, static_cast<int>(Netplay::AbilityOf(f)));
+        EXPECT_STRNE("", Netplay::InfoOf(Netplay::AbilityOf(f)).name);
     }
     EXPECT_EQ(static_cast<int>(Ability::Count), next);
     EXPECT_EQ(Ability::None, Netplay::AbilityOf(-1)); // Werte aus dem Netz
@@ -2956,7 +2964,7 @@ TEST(Faehigkeit, JedesBildZeichnetEtwas)
 {
     namespace C = Netplay::Chant;
     static C::Stage st;
-    for (int mark = 0; mark < 25; ++mark)
+    for (int mark = 0; mark < 30; ++mark)
     {
         for (const float dir : {-1.0f, 1.0f})
         {

@@ -16,7 +16,7 @@ Spiel ueber der Figur.
 
 Im Netzwerkspiel bedient jeder nur seine Spalte; es geht los, wenn beide FERTIG sind. Beim Laden
 eines Spielstands kommt der Bildschirm nicht, es gilt die letzte Wahl (`abe_profil.txt` im
-Spielordner). Protokollversion 10: beide brauchen denselben Stand.
+Spielordner). Protokollversion 11: beide brauchen denselben Stand.
 
 Reiter CHANT: Effekt beim Chanten, je Spieler (ORIGINAL, VOEGEL, HAENDE, URKLANG, PUPPE, SHRYKULL). Nur
 Anzeige, die Simulation rechnet unveraendert (`CoopChant.cpp`, Zeichnung in `Netplay/ChantFx.hpp`). Ohne Slig
@@ -28,10 +28,11 @@ Datei bei einem Spieler, sieht der dort den normalen Abe; der Spielablauf bleibt
 
 ### Themen und Faehigkeiten
 
-Die Reiter FIGUR und CHANT beginnen mit denselben Seiten: Klassik, Halloween, Winter, Piraten, Cyber, Aegypten. Jedes dieser Themen hat
-sechs Figuren und sechs Chants; wer eine Themen-Figur waehlt, bekommt ihren Chant gleich dazu und kann ihn danach
-aendern. Die erste Figur jedes Themes (Kuerbis, Frost, Pirat, Neon, Pharao) ist nur Aussehen, die anderen fuenf
-haben je eine Faehigkeit. Ausloesen: **Taste F** oder **linken Stick druecken (L3)**.
+Die Reiter FIGUR und CHANT haben dieselben 16 Seiten: Klassik und 15 Themen. Halloween, Winter, Piraten, Cyber und
+Aegypten haben je sechs Figuren und Chants, die zehn neueren (ab Weltraum) je fuenf. Wer eine Themen-Figur waehlt,
+bekommt ihren Chant gleich dazu und kann ihn danach aendern. Die erste Figur der fuenf aelteren Themes (Kuerbis, Frost,
+Pirat, Neon, Pharao) ist nur Aussehen, die anderen fuenf und alle aus Weltraum haben je eine Faehigkeit. Ausloesen:
+**Taste F** oder **linken Stick druecken (L3)**.
 
 | Thema | Figur | Faehigkeit | Wirkung | Dauer | Pause danach | Ladungen je Abschnitt |
 |---|---|---|---|---|---|---|
@@ -60,20 +61,24 @@ haben je eine Faehigkeit. Ausloesen: **Taste F** oder **linken Stick druecken (L
 | Aegypten | Bastet | Samtpfoten (von selbst) | Leise und ohne Sturzschaden | - | - | - |
 | Aegypten | Skarabaeus | Kugelrollen | Kugel faengt Schuesse ab | 8 s | 8 s | - |
 | Aegypten | Ra | Sonnenblick | Blendet Sligs 4 Sekunden | - | 15 s | - |
+| Weltraum | Astronaut | Schwerelos | Springen-Taste: hoher, lenkbarer Mondsprung, landet immer sanft | 5 s | 10 s | - |
+| Weltraum | Besucher | Traktorstrahl | Hebt den naechsten Slig vor Abe hoch, Abe steht dabei still | 3 s | 10 s | - |
+| Weltraum | Sterne | Platztausch | Tauscht den Platz mit dem Partner auf demselben Bildschirm | - | 10 s | - |
+| Weltraum | Zyklop | Klebepfuetze | Pfuetze fuer 20 Sekunden, Sligs und Slogs kleben darin 5 Sekunden fest (schiessen aber weiter) | - | 12 s | - |
+| Weltraum | Rakete | Raketenstart | Schiesst Abe auf die Etage ueber ihm, laut | - | 10 s | - |
 
 Faehigkeiten veraendern das Spiel und laufen deshalb auf beiden Seiten in der Simulation (`CoopAbility.cpp`, Werte in
 `Netplay/Abilities.hpp`, Zeichnung in `Netplay/AbilityFx.hpp`). Die Figuren beider Spieler stehen dafuer in der
 Startnachricht des Hosts. Ohne Faehigkeiten spielen: der Host startet mit `-coop_no_abilities`, die Figuren sind
 dann nur Aussehen. Im lokalen Koop am selben PC wirken sie auch (dort ohne diesen Schalter).
 
-### Themen nur zum Anschauen
+### Themen ohne Faehigkeiten
 
-Der Reiter FIGUR hat dahinter zehn weitere Seiten mit je fuenf Figuren. Sie haben keine Faehigkeit und bringen einen
-der vorhandenen Chants mit (`ChantOf` in `Netplay/AbeProfile.hpp`), der wie immer aenderbar bleibt.
+Diese neun Themen haben je fuenf Figuren mit eigenem Chant, aber (noch) keine Faehigkeit (`kAbilityThemes` in
+`Netplay/AbeProfile.hpp`). Die Chants stehen je Thema in `Netplay/Chant<Thema>.hpp`.
 
 | Thema | Figuren |
 |---|---|
-| Weltraum | Astronaut, Besucher, Sterne, Zyklop, Rakete |
 | Mittelalter | Ritter, Hofnarr, Drache, Zauberer, Pestdoktor |
 | Wilder Westen | Sheriff, Bandit, Kaktus, Geier, Cowboy |
 | Dschungel | Tiger, Gorilla, Venusfalle, Chamaeleon, Steinwache |

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ChantStage.hpp"
+#include "ChantHelfer.hpp"
 
 // COOP: Bilder der Faehigkeiten (AliveLibAO/CoopAbility.hpp, AbilityMark), gezeichnet mit dem Licht der Chant-Effekte.
 // Engine-frei, nur Anzeige. Die Buehne liegt auf dem ganzen Bild: Koordinaten sind Bildschirmpunkte (640x480).
@@ -38,7 +38,8 @@ inline void DrawAbility(Stage& f, const AbilityShape& a)
     // Reihenfolge wie enum class AbilityMark
     enum
     {
-        Bat, Frog, Sprint, Ghost, Soul, Snowman, Gift, Nose, Danger, Shock, Bridge, Arm, Fin, Shot, Stars, Voice, Wave, Code, Plate, Blade, Rope, Ball, Flash, Blind, Life
+        Bat, Frog, Sprint, Ghost, Soul, Snowman, Gift, Nose, Danger, Shock, Bridge, Arm, Fin, Shot, Stars, Voice, Wave, Code, Plate, Blade, Rope, Ball, Flash, Blind, Life,
+        Moon, Beam, Swap, Puddle, Rocket
     };
     const float s = a.s, o = f.o, d = a.dir, t = a.age;
     const float fade = std::min(1.0f, a.left / 10.0f);   // weich ausblenden
@@ -416,6 +417,85 @@ inline void DrawAbility(Stage& f, const AbilityShape& a)
                         Rect(l, p.x, p.y, 2.2f * s, 2.2f * s, 240 * fade);
                     }
                 }
+            }
+            break;
+        }
+        case Moon:
+        {
+            Light &l = f.L(Hue::Eis, 7), &w = f.L(Hue::Weiss, 4);
+            for (s32 i = 0; i < 3; ++i) // Ringe sinken an ihm herab
+            {
+                const float u = std::fmod(o * 0.03f + i / 3.0f, 1.0f);
+                Ring(l, at(0, -84 + 84 * u), 22 * s, 5 * s, 190 * fade * std::sin(PI * u), 1);
+            }
+            for (s32 i = 0; i < 5; ++i)
+            {
+                const float w0 = o * 0.07f + i * 1.257f;
+                AbilityStar(w, {a.p.x + 30 * s * std::cos(w0), a.p.y + (-48 + 34 * std::sin(w0 * 1.3f)) * s}, (2 + 1.5f * std::sin(o * 0.3f + i)) * s, 210 * fade);
+            }
+            break;
+        }
+        case Beam:
+        {
+            const float k = std::min(1.0f, std::min(t, a.left) / 10.0f), oben = -196;
+            Light &g = f.L(Hue::Gruen, 9), &grau = f.L(Hue::Grau, 5), &w = f.L(Hue::Weiss, 4);
+            f.B(Hue::Gruen, 12).Poly({at(-14, oben), at(14, oben), at(38, 2), at(-38, 2)}, 100 * k);
+            for (s32 i = 0; i < 5; ++i)
+            {
+                const float u = 1 - std::fmod(o * 0.04f + i / 5.0f, 1.0f);
+                Ring(g, at(0, oben - oben * u), (14 + 24 * u) * s, (2 + 3 * u) * s, 200 * k * std::sin(PI * u), 1.5f);
+            }
+            const Tf U{at(3 * std::sin(o * 0.1f), oben - 8), s * (0.4f + 0.6f * k), 0, 1};
+            Fill(g, U, Oval(0, -5, 12, 11, 12, PI, 2 * PI), 90 * k, 230 * k, &w);
+            Fill(grau, U, Oval(0, 0, 31, 7), 200 * k, 240 * k, &w);
+            for (s32 i = 0; i < 6; ++i)
+            {
+                g.Dot(U(-22 + 8.8f * i, 1), 2 * s, 255 * k * ((i + static_cast<s32>(o / 4)) % 2));
+            }
+            break;
+        }
+        case Swap:
+        {
+            const float u = t / std::max(1.0f, t + a.left);
+            Light &l = f.L(Hue::Lila, 9), &w = f.L(Hue::Weiss, 4);
+            for (s32 i = 0; i < 14; ++i)
+            {
+                const float w0 = i * 0.449f + o * 0.25f, r = 34 * (1 - 0.6f * u) * s;
+                l.Dot({a.p.x + r * std::cos(w0), a.p.y - 88 * s * (i / 14.0f + 0.3f * u) - 4 * s}, 2.6f * s * (1 - 0.5f * u), 240 * (1 - u));
+            }
+            Ring(l, at(0, 0), (12 + 40 * u) * s, (3 + 9 * u) * s, 255 * (1 - u), 2);
+            Stern(w, at(0, -46), 44 * s * (1 - u), 255 * (1 - u), 2 * u);
+            break;
+        }
+        case Puddle:
+        {
+            Light &l = f.L(Hue::Schleim, 6), &g = f.L(Hue::Gelb, 4);
+            Shape rand;
+            for (s32 i = 0; i < 26; ++i)
+            {
+                const float w = 2 * PI * i / 26;
+                rand.push_back(at((34 + 2.5f * std::sin(3 * w + o * 0.12f)) * grow * std::cos(w), 2 + (6 + std::sin(4 * w - o * 0.1f)) * std::sin(w)));
+            }
+            Poly(l, rand, 130 * fade);
+            Closed(l, rand, 235 * fade, 1);
+            for (s32 i = 0; i < 5; ++i)
+            {
+                const float u = std::fmod(o * 0.03f + i * 0.37f, 1.0f);
+                Ring(g, at(-24 + 12.0f * i, 1 - 9 * u), (1 + 3 * u) * s, (1 + 3 * u) * s, 220 * fade * (1 - u), 1);
+            }
+            break;
+        }
+        case Rocket:
+        {
+            const float zuend = std::min(1.0f, t / 10);
+            Light &l = f.L(Hue::Feuer, 10), &g = f.L(Hue::Gelb, 6);
+            for (const float x : {-7.0f, 7.0f})
+            {
+                Flamme(l, g, at(x, -4), -(16 + (t > 12 ? 34 : 6)) * zuend * s, 6 * s, o * 1.6f + x, 250);
+            }
+            if (t < 16)
+            {
+                Ring(f.L(Hue::Grau, 9), at(0, 2), (10 + 4 * t) * s, (3 + t * 0.5f) * s, 200 * (1 - t / 16), 5 * s);
             }
             break;
         }

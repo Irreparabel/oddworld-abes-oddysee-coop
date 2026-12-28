@@ -56,7 +56,9 @@ enum class Move : u8
     Dash,
     Stay,
     Pulled,
-    Shot
+    Shot,
+    Float,
+    Rocket
 };
 
 struct HeroState
@@ -97,7 +99,9 @@ enum class Hex : u8 // was einem Gegner gerade passiert
     Lure,
     Push,
     Off,
-    Blind
+    Blind,
+    Lift,  // haengt im Traktorstrahl; dir = Slot, targetX = Bodenhoehe
+    Stick  // klebt fest, denkt und schiesst aber weiter; targetX = Stelle
 };
 
 struct Affected
@@ -124,6 +128,15 @@ struct IceBridge
     bool half = false;
 };
 
+struct Puddle
+{
+    bool on = false, half = false;
+    s32 x = 0, y = 0, left = 0, age = 0;
+};
+
+constexpr s32 kStickTicks = 5 * Netplay::kTicks;
+constexpr s32 kFreeTicks = 3 * Netplay::kTicks; // danach kann er weglaufen, ehe er wieder klebt
+
 struct Spark // einmalige Anzeige
 {
     AbilityView view;
@@ -134,6 +147,7 @@ HeroState sHeroes[kMaxCoopPlayers];
 std::vector<Affected> sAffected; // Reihenfolge des Hinzufuegens, auf beiden PCs gleich
 Present sPresents[kMaxCoopPlayers];
 IceBridge sBridges[kMaxCoopPlayers];
+Puddle sPuddles[kMaxCoopPlayers];
 std::vector<Spark> sSparks;
 s32 sFigures[kMaxCoopPlayers] = {-1, -1};
 bool sLatch[kMaxCoopPlayers] = {};
@@ -347,6 +361,10 @@ void Release(const Affected& a)
     {
         a.pObj->field_10_anim.field_4_flags.Set(AnimFlags::eBit2_Animate);
     }
+    if (a.hex == Hex::Lift)
+    {
+        a.pObj->field_AC_ypos = FP_FromInteger(a.targetX);
+    }
     if ((a.hex == Hex::Lure || a.hex == Hex::Push) && a.pObj->field_F4_pLine && Alive(*a.pObj))
     {
         a.pObj->field_B4_velx = FP_FromInteger(0);
@@ -384,7 +402,7 @@ void Affect(BaseAliveGameObject& o, Hex hex, s32 ticks, s32 targetX = 0, s32 dir
         Face(o, targetX < X(o) ? -1 : 1);
         SligMotion(o, eSligMotions::Motion_2_Walking_469130);
     }
-    else if (hex != Hex::Blind)
+    else if (hex != Hex::Blind && hex != Hex::Stick)
     {
         o.field_10_anim.field_4_flags.Clear(AnimFlags::eBit2_Animate);
     }
@@ -426,6 +444,17 @@ void Drive(Affected& a)
 {
     BaseAliveGameObject& o = *a.pObj;
     bool edge = false;
+    if (a.hex == Hex::Lift)
+    {
+        // 10 Takte hoch, 10 vor dem Ende wieder herunter; laesst Abe los oder stirbt er, kommt er gleich herunter
+        if (sHeroes[a.dir].move != Move::Stay)
+        {
+            a.left = std::min(a.left, 10);
+        }
+        const s32 k = std::max(0, std::min(10, std::min(a.age, a.left)));
+        o.field_AC_ypos = FP_FromInteger(a.targetX - Scaled(o, 70) * k / 10);
+        return;
+    }
     if (a.hex == Hex::Lure && !a.arrived)
     {
         const s32 way = a.targetX - X(o);
@@ -452,6 +481,19 @@ void Drive(Affected& a)
             SligMotion(o, eSligMotions::Motion_7_Falling_46A1A0);
         }
     }
+}
+
+// Klebt: seine eigenen Schritte vom letzten Takt zuruecknehmen
+void HoldInPuddle(Affected& a)
+{
+    BaseAliveGameObject& o = *a.pObj;
+    if (a.age > kStickTicks || !o.field_F4_pLine || o.field_F8_pLiftPoint || CoopRiderSlot(&o) >= 0)
+    {
+        a.age = std::max(a.age, kStickTicks + 1);
+        return;
+    }
+    bool edge = false;
+    Slide(o, FP_FromInteger(a.targetX) - o.field_A8_xpos, edge);
 }
 
 // ---- Bewegung des Helden ----
@@ -761,6 +803,39 @@ void MoveHero(Abe& hero, HeroState& h, u32 slot)
             break;
         }
 
+        case Move::Float: // Mondsprung
+        {
+            const s32 dir = SteerX(slot);
+            if (dir != 0)
+            {
+                Face(hero, dir);
+            }
+            if (!Arc(hero, h, scale * FP_FromInteger(4 * dir), scale * FP_FromDouble(0.45)))
+            {
+                if (hero.field_F4_pLine || h.velY >= FP_FromInteger(0))
+                {
+                    h.age = h.ticks;
+                }
+                else
+                {
+                    h.velY = FP_FromInteger(0); // Kopf angestossen: ab jetzt sinken
+                }
+            }
+            break;
+        }
+
+        case Move::Rocket:
+        {
+            constexpr s32 kFuse = 12; // erst zuenden, dann hoch
+            if (h.age < kFuse)
+            {
+                break;
+            }
+            const FP part = FP_FromInteger(h.age + 1 - kFuse) / FP_FromInteger(h.ticks - kFuse);
+            hero.field_AC_ypos = h.fromY + (h.toY - h.fromY) * part * part;
+            break;
+        }
+
         case Move::Shot:
             if (!Arc(hero, h, scale * FP_FromInteger(7 * h.dir), scale * FP_FromDouble(0.9)))
             {
@@ -775,7 +850,7 @@ void MoveHero(Abe& hero, HeroState& h, u32 slot)
     if (++h.age >= h.ticks)
     {
         const Move done = h.move;
-        if (done == Move::Ghost || done == Move::Pulled)
+        if (done == Move::Ghost || done == Move::Pulled || done == Move::Rocket)
         {
             hero.field_A8_xpos = h.toX;
             hero.field_AC_ypos = h.toY;
@@ -876,6 +951,53 @@ bool StartGhost(Abe& hero, HeroState& h)
         return true;
     }
     return false;
+}
+
+bool StartRocket(Abe& hero, HeroState& h)
+{
+    // naechster Boden ueber Abe, auf dem er stehen kann; dazwischen darf eine Decke sein
+    const PSX_RECT screen = ScreenOf(hero);
+    s32 from = Y(hero) - Scaled(hero, 40);
+    for (s32 n = 0; n < 4 && from > screen.y + 20; ++n)
+    {
+        FP floorY = {};
+        if (!Ray(X(hero), from, X(hero), screen.y + 20, FloorMask(Half(hero)), nullptr, &floorY))
+        {
+            return false;
+        }
+        const s32 y = FP_GetExponent(floorY), body = Scaled(hero, 11), up = y - Scaled(hero, 25);
+        if (Inside(hero, hero.field_A8_xpos, FP_FromInteger(y - 1)) && !Ray(X(hero), y - 2, X(hero), y - Scaled(hero, 48), SolidMask(Half(hero)))
+            && !Ray(X(hero) - body, up, X(hero) + body, up, WallMask(Half(hero))))
+        {
+            BeginMove(hero, h, Move::Rocket, 30, true, eAbeMotions::Motion_3_Fall_42E7F0);
+            h.toX = hero.field_A8_xpos;
+            h.toY = FP_FromInteger(y);
+            h.shield = 34;
+            return true;
+        }
+        from = y - 4;
+    }
+    return false;
+}
+
+// Beide Helden tauschen Stelle, Linie und Blick
+void SwapPlaces(Abe& a, Abe& b)
+{
+    AddSpark(AbilityMark::Swap, a, 24);
+    AddSpark(AbilityMark::Swap, b, 24);
+    a.ToIdle_422D50();
+    b.ToIdle_422D50();
+    std::swap(a.field_A8_xpos, b.field_A8_xpos);
+    std::swap(a.field_AC_ypos, b.field_AC_ypos);
+    std::swap(a.field_F4_pLine, b.field_F4_pLine);
+    for (Abe* p : {&a, &b})
+    {
+        p->field_B4_velx = FP_FromInteger(0);
+        p->field_B8_vely = FP_FromInteger(0);
+        p->field_E8_LastLineYPos = p->field_AC_ypos;
+        p->field_108_bMotionChanged = TRUE;
+        p->MapFollowMe_401D30(TRUE);
+    }
 }
 
 bool StartBridge(const Abe& hero, IceBridge& bridge, s32 dir, s32 ticks)
@@ -1264,6 +1386,7 @@ bool Use(Abe& hero, u32 slot)
         case Ability::XRay:
         case Ability::Wake:
         case Ability::Ball:
+        case Ability::Moon:
             return true;
 
         case Ability::Stomp:
@@ -1385,6 +1508,53 @@ bool Use(Abe& hero, u32 slot)
             });
             return true;
 
+        case Ability::Beam:
+        {
+            BaseAliveGameObject* pSlig = onLift ? nullptr : EnemyAhead(hero, Scaled(hero, 230), Types::eSlig_88);
+            if (!pSlig || !pSlig->field_F4_pLine || pSlig->field_F8_pLiftPoint)
+            {
+                return false;
+            }
+            Affect(*pSlig, Hex::Lift, InfoOf(h.ability).duration, Y(*pSlig), static_cast<s32>(slot));
+            BeginMove(hero, h, Move::Stay, InfoOf(h.ability).duration, false, eAbeMotions::Motion_0_Idle_423520);
+            SFX_Play_43AD70(SoundEffect::PossessEffect_21, 90, &hero);
+            return true;
+        }
+
+        case Ability::Swap:
+            if (!pPartner || onLift || pPartner->field_F8_pLiftPoint || Half(*pPartner) != Half(hero) || !CanAct(*pPartner, otherSlot) || !SameScreen(hero, *pPartner)
+                || other.clock.active > 0 || hero.field_F4_pLine == sBridges[0].pLine || hero.field_F4_pLine == sBridges[1].pLine
+                || pPartner->field_F4_pLine == sBridges[0].pLine || pPartner->field_F4_pLine == sBridges[1].pLine)
+            {
+                return false;
+            }
+            SwapPlaces(hero, *pPartner);
+            h.shield = other.shield = 15;
+            SFX_Play_43AD70(SoundEffect::PossessEffect_21, 100, &hero);
+            return true;
+
+        case Ability::Puddle:
+        {
+            FP floorY = {};
+            if (onLift || !FloorAt(X(hero), Y(hero), 8, Half(hero), &floorY))
+            {
+                return false;
+            }
+            sPuddles[slot] = {true, Half(hero), X(hero), FP_GetExponent(floorY), 20 * Netplay::kTicks, 0};
+            SFX_Play_43AD70(SoundEffect::ParticleBurst_32, 60, &hero);
+            return true;
+        }
+
+        case Ability::Rocket:
+            if (onLift || !StartRocket(hero, h))
+            {
+                return false;
+            }
+            SFX_Play_43AD70(SoundEffect::Fire_69, 120, &hero);
+            Event_Broadcast_417220(kEventNoise_0, &hero);
+            Event_Broadcast_417220(kEventSuspiciousNoise_10, &hero);
+            return true;
+
         default:
             return false; // wirkt von selbst
     }
@@ -1433,6 +1603,19 @@ void Active(Abe& hero, u32 slot)
             if (passed % 60 == 1)
             {
                 Event_Broadcast_417220(kEventSuspiciousNoise_10, &hero);
+            }
+            break;
+
+        case Ability::Moon:
+            if (!hero.field_F4_pLine)
+            {
+                hero.field_2A8_flags.Set(Flags_2A8::e2A8_Bit8_bLandSoft);
+            }
+            else if (Pressed(slot, sInputKey_Hop_4C65A0) && !hero.field_F8_pLiftPoint && CanAct(hero, slot))
+            {
+                BeginMove(hero, h, Move::Float, 90, true, eAbeMotions::Motion_3_Fall_42E7F0);
+                h.velY = hero.field_BC_sprite_scale * FP_FromInteger(-10);
+                hero.field_AC_ypos -= FP_FromInteger(4);
             }
             break;
 
@@ -1523,6 +1706,32 @@ void StepPresent(Present& gift)
     }
 }
 
+void StepPuddle(Puddle& puddle)
+{
+    if (!puddle.on)
+    {
+        return;
+    }
+    ++puddle.age;
+    if (--puddle.left <= 0)
+    {
+        puddle = {};
+        return;
+    }
+    for (s32 i = 0; i < gBaseAliveGameObjects_4FC8A0->Size(); i++)
+    {
+        BaseAliveGameObject* pObj = gBaseAliveGameObjects_4FC8A0->ItemAt(i);
+        if (!pObj || !IsEnemy(*pObj) || !Alive(*pObj) || !pObj->field_F4_pLine || pObj->field_F8_pLiftPoint || !CoopOnActivePath(*pObj) || Half(*pObj) != puddle.half
+            || CoopRiderSlot(pObj) >= 0 || FindAffected(pObj) || std::abs(X(*pObj) - puddle.x) > Scaled(*pObj, 22) || std::abs(Y(*pObj) - puddle.y) > 8)
+        {
+            continue;
+        }
+        Affect(*pObj, Hex::Stick, kStickTicks + kFreeTicks, X(*pObj));
+        SFX_Play_43AD70(SoundEffect::ParticleBurst_32, 50, pObj);
+        LOG_INFO("COOPABILITY klebt fest, Typ " << static_cast<s32>(pObj->field_4_typeId) << " x " << X(*pObj) << " frame " << gnFrameCount_507670);
+    }
+}
+
 void StepHero(u32 slot)
 {
     HeroState& h = sHeroes[slot];
@@ -1556,6 +1765,7 @@ void StepHero(u32 slot)
         h.clock.charges = std::max(h.clock.charges, collected);
         h.clock.cooldown = 0;
         sPresents[slot] = {};
+        sPuddles[slot] = {};
     }
 
     Abe& hero = *pHero;
@@ -1651,6 +1861,7 @@ void CoopAbilityReset()
     {
         sHeroes[slot] = {};
         sPresents[slot] = {};
+        sPuddles[slot] = {};
         if (sBridges[slot].pLine) // Neustart im selben Pfad: die Linie bliebe sonst als unsichtbarer Steg stehen
         {
             Rect_Clear_40C920(&sBridges[slot].pLine->field_0_rect);
@@ -1711,6 +1922,10 @@ void CoopAbilityStep()
             sAffected.erase(sAffected.begin() + static_cast<std::ptrdiff_t>(i));
             continue;
         }
+        if (a.hex == Hex::Stick)
+        {
+            HoldInPuddle(a);
+        }
         ++i;
     }
 
@@ -1732,6 +1947,7 @@ void CoopAbilityStep()
         StepHero(slot);
         StepPresent(sPresents[slot]);
         StepBridge(sBridges[slot]);
+        StepPuddle(sPuddles[slot]);
     }
 }
 
@@ -1753,7 +1969,7 @@ bool CoopAbilityMoves(Abe& hero)
         StopAbility(&hero, h); // Boden unter ihm verschwunden
         return true;
     }
-    const bool moved = Moved(h);
+    const bool moved = Moved(h) || h.move == Move::Float; // der Mondsprung ist nur ein Teil der Wirkung
     MoveHero(hero, h, static_cast<u32>(slot));
     if (!moved && h.move == Move::None && h.clock.active > 0 && h.ability != Ability::None)
     {
@@ -1853,7 +2069,7 @@ bool CoopAbilityHolds(BaseGameObject* pObj)
         return false;
     }
     Affected* pEntry = FindAffected(pObj);
-    if (!pEntry || pEntry->hex == Hex::Blind)
+    if (!pEntry || pEntry->hex == Hex::Blind || pEntry->hex == Hex::Stick)
     {
         return false;
     }
@@ -1931,7 +2147,7 @@ void CoopAbilityHash(Netplay::StateHasher& hash)
         const HeroState& h = sHeroes[slot];
         hash.AddU8(static_cast<u8>(h.ability));
         hash.AddU8(static_cast<u8>(h.move));
-        for (const s32 v : {h.clock.active, h.clock.cooldown, h.clock.charges, h.shield, h.age, h.safe.x, h.safe.y, sBridges[slot].left, sPresents[slot].left})
+        for (const s32 v : {h.clock.active, h.clock.cooldown, h.clock.charges, h.shield, h.age, h.safe.x, h.safe.y, sBridges[slot].left, sPresents[slot].left, sPuddles[slot].left, sPuddles[slot].x})
         {
             hash.AddU32(static_cast<u32>(v));
         }
@@ -1966,6 +2182,10 @@ std::vector<AbilityView> CoopAbilityViews()
         {
             views.push_back({AbilityMark::Gift, gift.x, gift.y, gift.open ? 1 : 0, 0, gift.age, gift.left, 1, gift.half});
         }
+        if (const Puddle& puddle = sPuddles[slot]; puddle.on)
+        {
+            views.push_back({AbilityMark::Puddle, puddle.x, puddle.y, 0, 0, puddle.age, puddle.left, 1, puddle.half});
+        }
         if (bridge.pLine)
         {
             views.push_back({AbilityMark::Bridge, bridge.gapLeft, bridge.y, bridge.gapRight, bridge.y, bridge.age, bridge.left, 1, bridge.half});
@@ -1987,6 +2207,9 @@ std::vector<AbilityView> CoopAbilityViews()
             case Move::Dive:
                 add(AbilityMark::Fin, *pHero, h.age, left);
                 break;
+            case Move::Rocket:
+                add(AbilityMark::Rocket, *pHero, h.age, left);
+                break;
             case Move::Sprint:
                 add(AbilityMark::Sprint, *pHero, h.age, left, X(*pHero) - DirOf(*pHero) * 60, Y(*pHero));
                 break;
@@ -2003,6 +2226,10 @@ std::vector<AbilityView> CoopAbilityViews()
             else if (h.ability == Ability::Nose)
             {
                 add(AbilityMark::Nose, *pHero, age, h.clock.active);
+            }
+            else if (h.ability == Ability::Moon)
+            {
+                add(AbilityMark::Moon, *pHero, age, h.clock.active);
             }
             else if (h.ability == Ability::Hack)
             {
@@ -2072,6 +2299,10 @@ std::vector<AbilityView> CoopAbilityViews()
         else if (a.hex == Hex::Stun || a.hex == Hex::Push)
         {
             add(AbilityMark::Stars, *a.pObj, a.age, a.left);
+        }
+        else if (a.hex == Hex::Lift)
+        {
+            views.push_back({AbilityMark::Beam, X(*a.pObj), a.targetX, 0, 0, a.age, a.left, 1, Half(*a.pObj)});
         }
         else if (a.hex == Hex::Blind)
         {

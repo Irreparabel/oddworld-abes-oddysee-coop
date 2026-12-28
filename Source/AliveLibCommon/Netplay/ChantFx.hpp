@@ -6,6 +6,16 @@
 #include "ChantPiraten.hpp"
 #include "ChantCyber.hpp"
 #include "ChantAegypten.hpp"
+#include "ChantWeltraum.hpp"
+#include "ChantMittelalter.hpp"
+#include "ChantWestern.hpp"
+#include "ChantDschungel.hpp"
+#include "ChantSuess.hpp"
+#include "ChantZirkus.hpp"
+#include "ChantJapan.hpp"
+#include "ChantGriechenland.hpp"
+#include "ChantGarten.hpp"
+#include "ChantUrzeit.hpp"
 
 // COOP: alle Chant-Effekte hinter AbeProfile::chant und ihr Zeitverlauf. Header-only und engine-frei.
 namespace Netplay {
@@ -14,7 +24,10 @@ namespace Chant {
 constexpr s32 kFirstThemed = 6; // davor: 0 = Original, 1..5 = VOEGEL bis SHRYKULL
 constexpr s32 kPerTheme = 6;
 constexpr s32 kThemes = 5; // Halloween, Winter, Piraten, Cyber, Aegypten
-constexpr s32 kEffects = kFirstThemed + kThemes * kPerTheme;
+constexpr s32 kFirstNew = kFirstThemed + kThemes * kPerTheme;
+constexpr s32 kPerNew = 5;
+constexpr s32 kNewThemes = 10; // ab Weltraum
+constexpr s32 kEffects = kFirstNew + kNewThemes * kPerNew;
 
 // Flackerfarbe von Abe und Opfer (128 = unveraendert)
 inline Color Flicker(s32 effect)
@@ -26,6 +39,16 @@ inline Color Flicker(s32 effect)
         {77, 218, 141}, {179, 77, 192}, {90, 154, 218}, {243, 141, 51}, {230, 186, 64}, {64, 179, 218},
         {218, 64, 192}, {141, 218, 154}, {218, 154, 64}, {243, 51, 45}, {230, 218, 51}, {230, 77, 192},
         {230, 173, 64}, {218, 166, 64}, {166, 192, 115}, {90, 230, 154}, {243, 166, 51}, {243, 179, 64},
+        {166, 179, 218}, {77, 230, 141}, {154, 128, 243}, {102, 243, 64}, {243, 141, 64},
+        {141, 166, 243}, {218, 115, 218}, {255, 115, 38}, {128, 154, 255}, {102, 205, 90},
+        {243, 166, 77}, {205, 179, 141}, {115, 230, 77}, {205, 154, 102}, {90, 166, 255},
+        {243, 154, 51}, {230, 141, 90}, {128, 230, 90}, {205, 90, 218}, {90, 205, 154},
+        {230, 154, 102}, {230, 102, 154}, {205, 179, 192}, {230, 115, 179}, {230, 115, 192},
+        {230, 205, 128}, {230, 166, 102}, {243, 192, 64}, {255, 141, 51}, {230, 205, 115},
+        {141, 128, 218}, {255, 64, 38}, {90, 166, 255}, {64, 179, 243}, {243, 166, 77},
+        {115, 192, 115}, {230, 128, 77}, {230, 166, 64}, {179, 192, 255}, {255, 179, 64},
+        {218, 115, 192}, {218, 154, 102}, {243, 179, 51}, {166, 128, 230}, {243, 115, 51},
+        {230, 128, 64}, {205, 166, 102}, {218, 154, 90}, {115, 218, 192}, {128, 179, 243},
     };
     return k[effect >= 0 && effect < kEffects ? effect : 0];
 }
@@ -53,8 +76,9 @@ public:
             mStage.Begin(s);
             if (s.t < kEnd && s.fade > 0)
             {
-                const s32 n = (effect - kFirstThemed) % kPerTheme;
-                switch ((effect - kFirstThemed) / kPerTheme)
+                const bool neu = effect >= kFirstNew;
+                const s32 n = neu ? (effect - kFirstNew) % kPerNew : (effect - kFirstThemed) % kPerTheme;
+                switch (neu ? kThemes + (effect - kFirstNew) / kPerNew : (effect - kFirstThemed) / kPerTheme)
                 {
                     case 0:
                         DrawHalloween(n, mStage);
@@ -68,8 +92,38 @@ public:
                     case 3:
                         DrawCyber(n, mStage);
                         break;
-                    default:
+                    case 4:
                         DrawAegypten(n, mStage);
+                        break;
+                    case 5:
+                        DrawWeltraum(n, mStage);
+                        break;
+                    case 6:
+                        DrawMittelalter(n, mStage);
+                        break;
+                    case 7:
+                        DrawWestern(n, mStage);
+                        break;
+                    case 8:
+                        DrawDschungel(n, mStage);
+                        break;
+                    case 9:
+                        DrawSuess(n, mStage);
+                        break;
+                    case 10:
+                        DrawZirkus(n, mStage);
+                        break;
+                    case 11:
+                        DrawJapan(n, mStage);
+                        break;
+                    case 12:
+                        DrawGriechenland(n, mStage);
+                        break;
+                    case 13:
+                        DrawGarten(n, mStage);
+                        break;
+                    default:
+                        DrawUrzeit(n, mStage);
                         break;
                 }
             }

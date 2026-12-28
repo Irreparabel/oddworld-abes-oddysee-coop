@@ -44,6 +44,12 @@ enum class Ability : u8
     Paws,
     Ball,
     Flash,
+    // Weltraum
+    Moon,
+    Beam,
+    Swap,
+    Puddle,
+    Rocket,
     Count
 };
 
@@ -91,14 +97,25 @@ inline const AbilityInfo& InfoOf(Ability a)
         {"Samtpfoten", "LEISE UND OHNE STURZSCHADEN", 0, 0, 0, true},
         {"Kugelrollen", "KUGEL FAENGT SCHUESSE AB", 8 * S, 8 * S, 0, false},
         {"Sonnenblick", "BLENDET SLIGS 4 SEKUNDEN", 0, 15 * S, 0, false},
+        {"Schwerelos", "SPRINGT HOCH, LANDET SANFT", 5 * S, 10 * S, 0, false},
+        {"Traktorstrahl", "HEBT EINEN SLIG HOCH", 3 * S, 10 * S, 0, false},
+        {"Platztausch", "TAUSCHT DEN PLATZ MIT FREUND", 0, 10 * S, 0, false},
+        {"Klebepf\xFC"
+         "tze",
+         "GEGNER BLEIBEN KLEBEN", 0, 12 * S, 0, false},
+        {"Raketenstart", "SCHIESST ABE EINE ETAGE HOCH", 0, 10 * S, 0, false},
     };
     return k[a < Ability::Count ? static_cast<s32>(a) : 0];
 }
 
-// Die erste Figur jedes Themes hat keine Faehigkeit, die fuenf danach je eine.
+// Die erste Figur der fuenf ersten Themes hat keine Faehigkeit, die fuenf danach je eine; bei den neueren (kAbilityThemes) jede.
 constexpr Ability AbilityOf(s32 figure)
 {
-    const s32 n = figure - kClassicFigures;
+    const s32 n = figure - kClassicFigures, own = figure - kFirstLookFigure;
+    if (own >= 0 && own < kAbilityThemes * kPerLookTheme)
+    {
+        return static_cast<Ability>(kThemeCount * (kPerTheme - 1) + 1 + own);
+    }
     return n < 0 || n >= kThemeCount * kPerTheme || n % kPerTheme == 0
              ? Ability::None
              : static_cast<Ability>(n / kPerTheme * (kPerTheme - 1) + n % kPerTheme);

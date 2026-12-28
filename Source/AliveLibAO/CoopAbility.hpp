@@ -81,7 +81,12 @@ enum class AbilityMark : u8
     Ball,
     Flash,
     Blind,
-    Life
+    Life,
+    Moon,
+    Beam,
+    Swap,
+    Puddle,
+    Rocket
 };
 
 struct AbilityView
