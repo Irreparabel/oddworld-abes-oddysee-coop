@@ -6,7 +6,7 @@
 
 A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.I.V.E.](https://github.com/AliveTeam/alive_reversing)
 
-### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Themes](#5-themes-30-skins-25-abilities) · [Classic skins](#12-classic-skins) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
+### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#42-skins-25-abilities) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
 
 ![Two players side by side with skins and abilities from all five themes](docs/media/abecoop.gif)
 
@@ -30,9 +30,35 @@ When you start a new game, each player gives their Abe a **name** and picks **co
 
 <p align="center"><i>Left: character creation (in German). Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-### 5 themes, 30 skins, 25 abilities
+### 42 skins, 25 abilities
 
-Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The first skin of each theme is looks only.
+Pick your skin under **FIGUR**. The arrows there switch between the classic page and the five themes.
+
+Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The classic skins and the first skin of each theme are looks only.
+
+#### 👣 Classic
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" colspan="6"><img src="docs/media/skins/abe.gif" width="86" alt="Abe walking"><br><b>Abe</b><br><sub>ABE</sub><br><sub>in 27 skin and pants colours</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/skeleton.gif" width="86" alt="Bone ghost walking"><br><b>Bone ghost</b><br><sub>KNOCHEN</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/slig.gif" width="86" alt="Slig disguise walking"><br><b>Slig disguise</b><br><sub>SLIG</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/glukkon.gif" width="86" alt="Glukkon boss walking"><br><b>Glukkon boss</b><br><sub>GLUKKON</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/scrab.gif" width="86" alt="Scrab hunter walking"><br><b>Scrab hunter</b><br><sub>SCRAB</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/beekeeper.gif" width="86" alt="Beekeeper walking"><br><b>Beekeeper</b><br><sub>IMKER</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/diver.gif" width="86" alt="Deep-sea diver walking"><br><b>Deep-sea diver</b><br><sub>TAUCHER</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/paramite.gif" width="86" alt="Paramite stalker walking"><br><b>Paramite stalker</b><br><sub>PARAMIT</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/butcher.gif" width="86" alt="RuptureFarms butcher walking"><br><b>RuptureFarms butcher</b><br><sub>METZGER</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/moth.gif" width="86" alt="Moon moth walking"><br><b>Moon moth</b><br><sub>MOTTE</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/ember.gif" width="86" alt="Ember walking"><br><b>Ember</b><br><sub>GLUT</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/dartfrog.gif" width="86" alt="Poison dart frog walking"><br><b>Poison dart frog</b><br><sub>PFEILGIFT</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/patchwork.gif" width="86" alt="Patchwork walking"><br><b>Patchwork</b><br><sub>FLICKEN</sub></td>
+  </tr>
+</table>
 
 #### 🎃 Halloween
 
@@ -138,30 +164,6 @@ Every themed skin has its own chant effect. You get it together with the skin an
 <p align="center"><b><a href="docs/CHANTS.md">See all 36 chant effects</a></b></p>
 
 <p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
-
-### 12 classic skins
-
-The classic Abe comes in 27 skin and pants colours. Or pick one of these on the **KLASSIK** page of **FIGUR**:
-
-<table align="center">
-  <tr>
-    <td align="center" valign="top"><img src="docs/media/skins/abe.gif" width="86" alt="Abe walking"><br><b>Abe</b><br><sub>ABE</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/skeleton.gif" width="86" alt="Bone ghost walking"><br><b>Bone ghost</b><br><sub>KNOCHEN</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/slig.gif" width="86" alt="Slig disguise walking"><br><b>Slig disguise</b><br><sub>SLIG</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/glukkon.gif" width="86" alt="Glukkon boss walking"><br><b>Glukkon boss</b><br><sub>GLUKKON</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/scrab.gif" width="86" alt="Scrab hunter walking"><br><b>Scrab hunter</b><br><sub>SCRAB</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/beekeeper.gif" width="86" alt="Beekeeper walking"><br><b>Beekeeper</b><br><sub>IMKER</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/diver.gif" width="86" alt="Deep-sea diver walking"><br><b>Deep-sea diver</b><br><sub>TAUCHER</sub></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top"><img src="docs/media/skins/paramite.gif" width="86" alt="Paramite stalker walking"><br><b>Paramite stalker</b><br><sub>PARAMIT</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/butcher.gif" width="86" alt="RuptureFarms butcher walking"><br><b>RuptureFarms butcher</b><br><sub>METZGER</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/moth.gif" width="86" alt="Moon moth walking"><br><b>Moon moth</b><br><sub>MOTTE</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/ember.gif" width="86" alt="Ember walking"><br><b>Ember</b><br><sub>GLUT</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/dartfrog.gif" width="86" alt="Poison dart frog walking"><br><b>Poison dart frog</b><br><sub>PFEILGIFT</sub></td>
-    <td align="center" valign="top"><img src="docs/media/skins/patchwork.gif" width="86" alt="Patchwork walking"><br><b>Patchwork</b><br><sub>FLICKEN</sub></td>
-  </tr>
-</table>
 
 > The themes, their chant effects and the abilities are new in test build 13 and have had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
 
