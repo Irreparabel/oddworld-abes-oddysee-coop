@@ -13,7 +13,7 @@
 namespace Netplay {
 
 constexpr u32 kMagic = 0x43454241; // "ABEC"
-constexpr u16 kProtocolVersion = 8; // 8: Chant-Effekt im Profil; 7: Figur im Profil; 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
+constexpr u16 kProtocolVersion = 9; // 9: Themes und Faehigkeiten (Figur wirkt auf die Simulation); 8: Chant-Effekt im Profil; 7: Figur im Profil; 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
 // // 2: Sitzungscode (Challenge/Auth), Sitzungsnummer in Checksum/Desync; 3: freeRoam in StartSession;
                                     // 4: frei ist Standard, ein Host ohne Schalter schickt freeRoam=1 (-coop_leash: 0)
 
@@ -73,6 +73,7 @@ struct StartSession
     s16 xpos, ypos;
     u8 freeRoam; // 1 frei (Standard), 0 bei -coop_leash: der Host entscheidet fuer beide
     u8 loadSave; // 1: statt "Neues Spiel" den zuvor geschickten Spielstand laden
+    u8 figure[2]; // Figuren von Host und Gast: ihre Faehigkeiten gehoeren zur Simulation, 0 = keine (-coop_no_abilities)
 };
 
 struct InputMsg
@@ -237,6 +238,8 @@ inline std::vector<u8> Encode(const Message& m)
                 w.Put(msg.ypos);
                 w.Put(msg.freeRoam);
                 w.Put(msg.loadSave);
+                w.Put(msg.figure[0]);
+                w.Put(msg.figure[1]);
             }
             else if constexpr (std::is_same_v<T, InputMsg>)
             {
@@ -353,6 +356,8 @@ inline bool Decode(const u8* data, size_t len, Message& out)
             r.Get(msg.ypos);
             r.Get(msg.freeRoam);
             r.Get(msg.loadSave);
+            r.Get(msg.figure[0]);
+            r.Get(msg.figure[1]);
             result = msg;
             break;
         }

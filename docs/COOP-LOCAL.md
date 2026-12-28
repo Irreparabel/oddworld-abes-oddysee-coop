@@ -16,7 +16,7 @@ Spiel ueber der Figur.
 
 Im Netzwerkspiel bedient jeder nur seine Spalte; es geht los, wenn beide FERTIG sind. Beim Laden
 eines Spielstands kommt der Bildschirm nicht, es gilt die letzte Wahl (`abe_profil.txt` im
-Spielordner). Protokollversion 8: beide brauchen denselben Stand.
+Spielordner). Protokollversion 9: beide brauchen denselben Stand.
 
 Reiter CHANT: Effekt beim Chanten, je Spieler (ORIGINAL, VOEGEL, HAENDE, URKLANG, PUPPE, SHRYKULL). Nur
 Anzeige, die Simulation rechnet unveraendert (`CoopChant.cpp`, Zeichnung in `Netplay/ChantFx.hpp`). Ohne Slig
@@ -25,6 +25,46 @@ in der Naehe erscheint nur der Anfang des Effekts.
 Skins haben eigene Farben; HAUT faerbt dann nur den Namen. Die Bilder liegen als
 `skins/*.abeskin` im Spielordner, eine je Figur (gebaut mit `sprite-tool/export_spiel.py`). Fehlt eine
 Datei bei einem Spieler, sieht der dort den normalen Abe; der Spielablauf bleibt gleich.
+
+### Themen und Faehigkeiten
+
+Die Reiter FIGUR und CHANT haben Seiten: Klassik, Halloween, Winter, Piraten, Cyber, Aegypten. Jedes Thema hat
+sechs Figuren und sechs Chants; wer eine Themen-Figur waehlt, bekommt ihren Chant gleich dazu und kann ihn danach
+aendern. Die erste Figur jedes Themes (Kuerbis, Frost, Pirat, Neon, Pharao) ist nur Aussehen, die anderen fuenf
+haben je eine Faehigkeit. Ausloesen: **Taste F** oder **linken Stick druecken (L3)**.
+
+| Thema | Figur | Faehigkeit | Wirkung | Dauer | Pause danach | Ladungen je Abschnitt |
+|---|---|---|---|---|---|---|
+| Halloween | Graf Abe | Fledermausflug | Fliegt 2 Sekunden | 2 s | 15 s | - |
+| Halloween | Hexe | Froschtrank | Slig wird zum Frosch | - | 5 s | 2 |
+| Halloween | Werwolf | Wolfssprint | Sprintet und springt weit | 3 s | 8 s | - |
+| Halloween | Gespenst | Durchspuken | Geht durch eine Wand | - | 15 s | - |
+| Halloween | Sensenmann | Aufschub | Holt toten Freund zurueck | - | 5 s | 1 |
+| Winter | Schneemann | Schneehaufen | Tarnt sich im Stehen | 60 s | 2 s | - |
+| Winter | Santa | Geschenk | Lenkt einen Slig ab | - | 3 s | 2 |
+| Winter | Rentier | Rote Nase | Zeigt Minen, lockt Sligs | 10 s | 5 s | - |
+| Winter | Yeti | Bodenstampfer | Wirft Gegner um | - | 10 s | - |
+| Winter | Eiskoenig | Eisbruecke | Bruecke fuer 6 Sekunden | 6 s | 8 s | - |
+| Piraten | Krake | Fangarm | Zieht Hebel, Stein, Freund | - | 5 s | - |
+| Piraten | Hai | Abtauchen | Taucht unter Gegnern durch | 3 s | 10 s | - |
+| Piraten | Kanonier | Mitspieler-Kanone | Schiesst hockenden Freund | - | 5 s | - |
+| Piraten | Papagei | Nachplappern | Schickt Sligs weg | - | 12 s | - |
+| Piraten | Neptun | Flutwelle | Schiebt alles weg | - | 10 s | - |
+| Cyber | Hacker | Fernzugriff | Oeffnet Tueren, stoppt Kugeln | 5 s | 10 s | - |
+| Cyber | Roboter | Blechpanzer (von selbst) | Ueberlebt einen Treffer | - | 60 s | - |
+| Cyber | Cyborg | Roentgenblick | Zeigt Nachbarbildschirme | 3 s | 10 s | - |
+| Cyber | Arcade | Extraleben (von selbst) | Weiter an derselben Stelle | - | - | 1 |
+| Cyber | Samurai | Klingenschritt | Satz durch Gegner | - | 8 s | - |
+| Aegypten | Anubis | Totenwache | Zeigt toedliche Stellen | 10 s | 10 s | - |
+| Aegypten | Mumie | Bandagenseil | Zieht Freund herauf | 8 s | 5 s | - |
+| Aegypten | Bastet | Samtpfoten (von selbst) | Leise und ohne Sturzschaden | - | - | - |
+| Aegypten | Skarabaeus | Kugelrollen | Kugel faengt Schuesse ab | 8 s | 8 s | - |
+| Aegypten | Ra | Sonnenblick | Blendet Sligs 4 Sekunden | - | 15 s | - |
+
+Faehigkeiten veraendern das Spiel und laufen deshalb auf beiden Seiten in der Simulation (`CoopAbility.cpp`, Werte in
+`Netplay/Abilities.hpp`, Zeichnung in `Netplay/AbilityFx.hpp`). Die Figuren beider Spieler stehen dafuer in der
+Startnachricht des Hosts. Ohne Faehigkeiten spielen: der Host startet mit `-coop_no_abilities`, die Figuren sind
+dann nur Aussehen. Im lokalen Koop am selben PC wirken sie auch (dort ohne diesen Schalter).
 
 ## Netzwerkspiel: frei im selben Abschnitt (Standard)
 

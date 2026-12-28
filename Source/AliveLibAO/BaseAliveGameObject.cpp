@@ -15,6 +15,7 @@
 #if NETPLAY_COOP
 #include "CoopState.hpp" // COOP:
 #include "../AliveLibCommon/Netplay/CellLeash.hpp" // COOP:
+#include "CoopAbility.hpp"
 #include "CoopTravel.hpp" // COOP: Task 11
 #endif
 
@@ -61,6 +62,9 @@ BaseGameObject* BaseAliveGameObject::dtor_401000()
 {
     SetVTable(this, 0x4BA000);
     gBaseAliveGameObjects_4FC8A0->Remove_Item(this);
+#if NETPLAY_COOP
+    CoopAbilityForget(this); // COOP: keine Wirkung auf ein totes Objekt behalten
+#endif
 
     if (field_F8_pLiftPoint)
     {

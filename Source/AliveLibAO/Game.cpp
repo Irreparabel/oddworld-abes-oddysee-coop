@@ -45,6 +45,7 @@
 #include "CoopCells.hpp"
 #include "CoopView.hpp"
 #include "CoopChant.hpp"
+#include "CoopAbility.hpp"
 #include "CoopTravel.hpp"
 #endif
 
@@ -447,6 +448,7 @@ EXPORT void CC Game_Loop_437630()
 
 #if NETPLAY_COOP
         CoopReplayDeferredCam(); // COOP: Abschluss-Review E-C1, zurueckgestellte Kamera-Anforderung des Vorframes
+        CoopAbilityStep(); // COOP: Faehigkeiten der Figuren
         CoopStepTravelPrompts(); // COOP: Task 11, Abfrage beim Abschnittswechsel (Antworten aus dem Lockstep-Frame)
         CoopSettleArrival(); // COOP: Task 9, Speicherpunkte nach einem Pfad-/Levelwechsel, sobald der Ankommende steht
         CoopUpdateActiveCells(); // COOP: Zusatzzellen des freien Modus laden/freigeben, vor den Objekt-Updates
@@ -479,6 +481,7 @@ EXPORT void CC Game_Loop_437630()
 #if NETPLAY_COOP
                         // COOP: Spec 5.3 - fuer das Update eines registrierten Helden den Heldenzeiger und den Pad-Index umschalten
                         {
+                            CoopAbilityObserver(pObjIter);
                             const s32 coopSlot = (pObjIter->field_4_typeId == Types::eAbe_43) ? Coop().mPlayers.SlotOf(static_cast<Abe*>(pObjIter)) : -1;
                             if (coopSlot >= 0)
                             {
@@ -493,6 +496,10 @@ EXPORT void CC Game_Loop_437630()
                                 // Nur hier, nicht zentral am Frameanfang: der Folger liest die Absicht des anderen noch mit dem Wert des Vorframes.
                                 CoopSetBorderIntent(static_cast<u32>(coopSlot), 0);
                                 pObjIter->VUpdate();
+                            }
+                            else if (CoopAbilityHolds(pObjIter))
+                            {
+                                // COOP: betaeubt, verzaubert oder abgelenkt (CoopAbility.hpp): das Update faellt aus
                             }
                             else if (pObjIter->field_4_typeId == Types::eElum_26)
                             {
@@ -630,6 +637,12 @@ EXPORT void CC Game_Loop_437630()
             {
                 pDrawable->field_6_flags.Clear(BaseGameObject::eCantKill_Bit11);
             }
+#if NETPLAY_COOP
+            else if (CoopAbilityHidesObject(pDrawable))
+            {
+                pDrawable->field_6_flags.Set(BaseGameObject::eCantKill_Bit11); // COOP: an seiner Stelle zeichnet CoopChantEndDraw
+            }
+#endif
             else if (pDrawable->field_6_flags.Get(BaseGameObject::eDrawable_Bit4))
             {
                 pDrawable->field_6_flags.Set(BaseGameObject::eCantKill_Bit11);

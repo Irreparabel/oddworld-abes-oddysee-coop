@@ -17,6 +17,7 @@
 #include "CoopCamera.hpp" // Task 8
 #include "CoopNetplay.hpp"
 #include "CoopTravel.hpp" // Task 11
+#include "CoopAbility.hpp"
 #endif
 #include "stdlib.hpp"
 
@@ -324,6 +325,7 @@ void CoopResetState()
     sShrykullHeroSlots.clear();
 #if NETPLAY_COOP
     CoopResetTravel(); // COOP: Task 11
+    CoopAbilityReset();
 #endif
 }
 

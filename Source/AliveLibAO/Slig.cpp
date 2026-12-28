@@ -33,6 +33,9 @@
 #include "SwitchStates.hpp"
 #include <algorithm>
 #include "Psx_common.hpp"
+#if NETPLAY_COOP
+#include "CoopAbility.hpp"
+#endif
 #include "CoopCamera.hpp" // COOP: Task 8, "im Bild?" = in einer aktiven Zelle (docs/KAMERA-ABFRAGEN.md)
 #if NETPLAY_COOP
 #include "CoopState.hpp" // COOP:
@@ -1857,6 +1860,13 @@ s16 CCSTD Slig::IsInInvisibleZone_418870(BaseAnimatedWithPhysicsGameObject* pObj
         return TRUE;
     }
     */
+
+#if NETPLAY_COOP
+    if (CoopAbilityHidden(pObj))
+    {
+        return TRUE; // COOP: getarnt, abgetaucht oder der Slig ist geblendet
+    }
+#endif
 
     if (CoopEventFromCellOf(kEventAbeOhm_8, pObj->field_A8_xpos, pObj->field_AC_ypos)) // COOP: Task 8, Chant aus der Zelle des Ziels
     {

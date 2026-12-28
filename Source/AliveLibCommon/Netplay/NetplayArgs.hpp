@@ -19,6 +19,7 @@ struct NetplayArgs
     u8 delay = 3;
     u16 checksumInterval = 30;
     bool batch = false;
+    bool abilities = true; // COOP: Faehigkeiten der Theme-Figuren; -coop_no_abilities beim Host schaltet sie fuer beide ab
     bool freeRoam = true; // COOP: freies Bewegen innerhalb eines Pfads, Standard; -coop_leash schaltet auf eine gemeinsame Kamera (-coop_free bleibt erlaubt)
     bool showFmv = false;
     bool botMenuLoad = false; // -netbot_menu_load: Test des Ladeschutzes (Task 8, Handtest 6c)  // -netfmv: FMVs auch mit -netbatch abspielen (Testlauf "eine Seite blockiert lange")
@@ -117,7 +118,7 @@ inline bool ParsePort(const std::string& s, u16& out)
 
 // Liest -host=PORT, -join=IP:PORT, -code=, -netdelay=, -netchecksum=, -netbatch, -netfmv,
 // -netexit_after=, -netbot=, -netbot_pause_at=, -netbot_quit_at=, -netdebug_desync_at=,
-// -netdebug_stall_final=, -netbot_menu_load, -netbot_answer=, -coop_free, -coop_leash.
+// -netdebug_stall_final=, -netbot_menu_load, -netbot_answer=, -coop_free, -coop_leash, -coop_no_abilities.
 // Andere Schalter bleiben unbeachtet. false mit deutschem Text in err bei Fehlern;
 // out ist dann unbestimmt.
 inline bool ParseNetplayArgs(const char* cmdLine, NetplayArgs& out, std::string& err)
@@ -190,6 +191,11 @@ inline bool ParseNetplayArgs(const char* cmdLine, NetplayArgs& out, std::string&
             sawNetOption = true;
             sawFree = true;
             out.freeRoam = true;
+        }
+        else if (arg == "-coop_no_abilities")
+        {
+            sawNetOption = true;
+            out.abilities = false;
         }
         else if (arg == "-coop_leash")
         {
@@ -388,6 +394,7 @@ inline std::string StartSessionLine(bool isHost, const StartSession& s)
     line += " x=" + std::to_string(s.xpos);
     line += " y=" + std::to_string(s.ypos);
     line += " coopFree=" + std::to_string(s.freeRoam);
+    line += " figures=" + std::to_string(s.figure[0]) + "," + std::to_string(s.figure[1]);
     return line;
 }
 

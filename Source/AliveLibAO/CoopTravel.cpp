@@ -1,6 +1,7 @@
 #include "stdafx_ao.h"
 // COOP: Abfrage beim Abschnittswechsel im Spiel, siehe CoopTravel.hpp.
 #include "CoopTravel.hpp"
+#include "CoopAbility.hpp"
 #include "CoopNameTags.hpp"
 
 #include <cstring>
@@ -1289,6 +1290,12 @@ void AddNameTags()
         }
         const float size = 0.5f + 0.5f * static_cast<float>(FP_GetDouble(pHero->field_BC_sprite_scale));
         CoopNameTagsAdd(CoopProfile(slot), x, y, size);
+    }
+    bool ready = false;
+    const std::string ability = CoopAbilityStatus(CoopNetplayLocalSlot(), ready); // Faehigkeit der eigenen Figur
+    if (!ability.empty())
+    {
+        CoopNameTagsText(ability, ready ? Netplay::Rgb{0xff, 0xd8, 0x70} : Netplay::Rgb{0xa8, 0xa0, 0x98}, 184, 236, 1.0f);
     }
 }
 

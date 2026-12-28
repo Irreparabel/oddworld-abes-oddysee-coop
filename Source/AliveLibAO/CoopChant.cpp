@@ -11,8 +11,11 @@
 
 #include <algorithm>
 #include <memory>
+#include <vector>
 
+#include "../AliveLibCommon/Netplay/AbilityFx.hpp"
 #include "Abe.hpp"
+#include "CoopAbility.hpp"
 #include "CoopCreator.hpp"
 #include "CoopState.hpp"
 #include "Game.hpp"
@@ -50,7 +53,7 @@ const Fx::Ghost* GhostFor(float t, float osc)
 struct Sheet
 {
     Prim_CoopLight prim = {};
-    Fx::Light* lights = nullptr;
+    std::vector<Fx::Light*> lights;
     float dark = 0;
     s32 flash = 0;
     s32 x0 = 0, y0 = 0, x1 = -1, y1 = -1;
@@ -60,9 +63,9 @@ struct Sheet
         x0 = Fx::kW;
         y0 = Fx::kH;
         x1 = y1 = -1;
-        for (s32 i = 0; i < 3; ++i)
+        for (Fx::Light* light : lights)
         {
-            lights[i].Finish(x0, y0, x1, y1);
+            light->Finish(x0, y0, x1, y1);
         }
         if (dark > 0.01f || flash > 0)
         {
@@ -78,9 +81,9 @@ struct Sheet
         {
             rgb[x] = flash;
         }
-        for (s32 i = 0; i < 3; ++i)
+        for (const Fx::Light* light : lights)
         {
-            lights[i].AddRow(y, rgb);
+            light->AddRow(y, rgb);
         }
     }
 };
@@ -120,6 +123,7 @@ struct Chanter
     OrbWhirlWind* pOrbs = nullptr; // die Funken des Originals, solange es sie gibt
     Fx::Vec victim;                // Weltkoordinaten
     float victimDir = 1;
+    bool behind = false;                    // Opfer hinter Abe
     BaseAliveGameObject* pVictim = nullptr; // nur in diesem Takt gueltig
     std::unique_ptr<Fx::Painter> painter;
     Fx::Look look;
@@ -242,6 +246,26 @@ void Follow(Chanter& c, u32 slot, Abe& abe, bool step)
         LOG_INFO("COOPCHANT slot " << slot << " Flug frame " << gnFrameCount_507670);
     }
 
+    // Vor dem Flug: wer wird es wohl? Dieselbe Wahl wie Abe::FindObjectToPossess_421410 (der erste der Liste, nicht der
+    // naechste). Die Buehne kennt so Ort und Seite schon vorher und springt beim Abflug nicht um.
+    if (seen == Fx::Timeline::Seen::Chanting || seen == Fx::Timeline::Seen::Charging)
+    {
+        c.behind = false;
+        for (s32 i = 0; i < gBaseAliveGameObjects_4FC8A0->Size(); i++)
+        {
+            BaseAliveGameObject* pObj = gBaseAliveGameObjects_4FC8A0->ItemAt(i);
+            if (!pObj || pObj->field_4_typeId != Types::eSlig_88 || pObj->field_100_health <= FP_FromInteger(0) || !pObj->field_10A_flags.Get(Flags_10A::e10A_Bit1_Can_Be_Possessed)
+                || !OnActivePath(*pObj) || CoopPossessionTaken(pObj, &abe) || !SameCameraCell(CoopCellOf(*pObj), CoopCellOf(abe)))
+            {
+                continue;
+            }
+            c.victim = World(*pObj);
+            c.victimDir = Facing(*pObj);
+            c.behind = pObj->field_A8_xpos != abe.field_A8_xpos && (pObj->field_A8_xpos < abe.field_A8_xpos) == (Facing(abe) > 0);
+            break;
+        }
+    }
+
     c.pVictim = nullptr;
     BaseAliveGameObject* pControlled = CoopControlled(slot);
     if (seen == Fx::Timeline::Seen::Flying && abe.field_18C_pObjToPossess)
@@ -260,6 +284,10 @@ void Follow(Chanter& c, u32 slot, Abe& abe, bool step)
     {
         c.victim = World(*c.pVictim);
         c.victimDir = Facing(*c.pVictim);
+        if (seen == Fx::Timeline::Seen::Flying && c.pVictim->field_A8_xpos != abe.field_A8_xpos)
+        {
+            c.behind = (c.pVictim->field_A8_xpos < abe.field_A8_xpos) == (Facing(abe) > 0);
+        }
     }
 }
 
@@ -305,6 +333,7 @@ void CoopChantBeginDraw()
             s.abe.dir = Facing(*pAbe);
             s.victim = ToScreen(c.victim.x, c.victim.y);
             s.victimDir = c.victimDir;
+            s.behind = c.behind;
             // nur wenn Abe in diesem Bild steht
             if (s.abe.scale > 0.1f && s.abe.foot.x > -20 && s.abe.foot.x < 660 && s.abe.foot.y > 0 && s.abe.foot.y < 540)
             {
@@ -375,8 +404,65 @@ void CoopChantBeginDraw()
     }
 }
 
+// Bilder der Faehigkeiten (CoopAbility.hpp)
+static void DrawAbilities(PrimHeader** ppOt)
+{
+    static Fx::Stage sStage;
+    static Sheet sBack, sFront;
+    const std::vector<AbilityView> views = CoopAbilityViews();
+    std::vector<AbilityRadarDot> dots;
+    const bool radar = CoopAbilityRadar(dots);
+    if (views.empty() && !radar)
+    {
+        return;
+    }
+    Fx::AbilityBegin(sStage, static_cast<float>(gnFrameCount_507670 % 100000) / 2);
+    for (const AbilityView& v : views)
+    {
+        Fx::AbilityShape a;
+        a.mark = static_cast<s32>(v.mark);
+        a.p = ToScreen(static_cast<float>(v.x), static_cast<float>(v.y));
+        a.q = v.mark == AbilityMark::Gift ? Fx::Vec{static_cast<float>(v.x2), 0} : ToScreen(static_cast<float>(v.x2), static_cast<float>(v.y2));
+        a.age = static_cast<float>(v.age);
+        a.left = static_cast<float>(v.left);
+        a.dir = static_cast<float>(v.dir);
+        a.s = v.half ? 0.5f : 1.0f;
+        if ((a.p.x > -200 && a.p.x < 840 && a.p.y > -60 && a.p.y < 620) || (v.mark == AbilityMark::Bridge && a.q.x > 0 && a.p.x < 640 && a.p.y > 0 && a.p.y < 520))
+        {
+            Fx::DrawAbility(sStage, a);
+        }
+    }
+    if (radar)
+    {
+        std::vector<Fx::RadarDot> map;
+        for (const AbilityRadarDot& p : dots)
+        {
+            map.push_back({static_cast<float>(p.cellX), static_cast<float>(p.cellY), static_cast<float>(p.x) / 368.0f, static_cast<float>(p.y) / 240.0f, p.kind});
+        }
+        Fx::DrawRadar(sStage, map);
+    }
+    for (Sheet* sheet : {&sBack, &sFront})
+    {
+        const bool front = sheet == &sFront;
+        sheet->lights = sStage.Lights(front);
+        sheet->flash = front ? static_cast<s32>(sStage.look.flash * 150) : 0;
+        sheet->Measure();
+        if (sheet->x1 < sheet->x0)
+        {
+            continue;
+        }
+        sheet->prim.mData = sheet;
+        sheet->prim.mDraw = &DrawSheet;
+        sheet->prim.mPrimHeader.rgb_code.code_or_pad = PrimTypeCodes::eCoopLight;
+        OrderingTable_Add_498A80(OtLayer(ppOt, front ? Layer::eLayer_Foreground_36 : Layer::eLayer_DoorFlameRollingBallPortalClip_Half_31), &sheet->prim.mPrimHeader);
+        pScreenManager_4FF7C8->InvalidateRect_406E40(sheet->x0, sheet->y0, sheet->x1, sheet->y1, pScreenManager_4FF7C8->field_2E_idx);
+    }
+}
+
 void CoopChantEndDraw(PrimHeader** ppOt)
 {
+    DrawAbilities(ppOt);
+
     for (BaseGameObject* pObj : sHidden)
     {
         pObj->field_6_flags.Set(BaseGameObject::eDrawable_Bit4);
@@ -400,9 +486,9 @@ void CoopChantEndDraw(PrimHeader** ppOt)
         }
         const Abe* pAbe = Coop().mPlayers.HeroAt(slot);
         const bool half = pAbe && pAbe->field_BC_sprite_scale < FP_FromInteger(1);
-        c.back.lights = c.painter->mBack;
+        c.back.lights = c.painter->Back();
         c.back.dark = c.look.dark;
-        c.front.lights = c.painter->mFront;
+        c.front.lights = c.painter->Front();
         c.front.flash = static_cast<s32>(c.look.flash * 150);
         for (Sheet* sheet : {&c.back, &c.front})
         {
@@ -444,7 +530,7 @@ void CoopChantPreview(u32* argb, s32 side, s32 effect, s32 ms, const Fx::Frame& 
         sLooks[side] = painter->Draw(effect, s, effect == 5 ? GhostFor(s.t, s.osc) : nullptr);
     }
     Sheet sheet;
-    sheet.lights = front ? painter->mFront : painter->mBack;
+    sheet.lights = front ? painter->Front() : painter->Back();
     sheet.dark = front ? 0 : sLooks[side].dark;
     sheet.Measure();
     static s32 rgb[Fx::kW * 3];

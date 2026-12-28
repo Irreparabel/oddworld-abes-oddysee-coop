@@ -160,6 +160,11 @@ void CoopNameTagsBegin()
     sTags.clear();
 }
 
+void CoopNameTagsText(const std::string& text, Netplay::Rgb color, s32 x, s32 y, float size)
+{
+    sTags.push_back({text, color, x, y, size});
+}
+
 void CoopNameTagsAdd(const Netplay::AbeProfile& profile, s32 x, s32 y, float size)
 {
     sTags.push_back({profile.name, Netplay::NameColor(profile.skin), x, y, size});

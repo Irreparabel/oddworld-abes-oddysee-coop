@@ -12,8 +12,15 @@ namespace Netplay {
 
 constexpr size_t kMaxNameLength = 12;
 constexpr s32 kColorCount = 27; // 0 = Original
-constexpr s32 kChantCount = 6;   // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
-constexpr s32 kFigureCount = 13; // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
+// Seite 0 sind die ersten Figuren und Effekte, danach je Theme eine Seite mit gleich vielen. Figur und Effekt
+// eines Themes gehoeren paarweise zusammen.
+constexpr s32 kThemeCount = 5;
+constexpr s32 kPerTheme = 6;
+constexpr s32 kClassicChants = 6;
+constexpr s32 kClassicFigures = 13;
+constexpr s32 kPageCount = 1 + kThemeCount;
+constexpr s32 kChantCount = kClassicChants + kThemeCount * kPerTheme;    // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
+constexpr s32 kFigureCount = kClassicFigures + kThemeCount * kPerTheme;  // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
 
 struct Rgb
 {
@@ -229,17 +236,32 @@ constexpr s32 kTabStep = 72;
 constexpr s32 kTabX = 56; // Mitte des ersten Reiters (linke Spalte)
 constexpr s32 kFigureColumns = 3;
 constexpr s32 kFigureWidth = 92;
-constexpr s32 kFigureHeight = 17;
+constexpr s32 kFigureHeight = 15;
 constexpr s32 kFigureStepX = 96;
 constexpr s32 kFigureX = 68; // Mitte des ersten Figurenknopfs (linke Spalte)
-constexpr s32 kFigureY = 342;
-constexpr s32 kFigureStepY = 18;
+constexpr s32 kFigureY = 356;
+constexpr s32 kFigureStepY = 16;
+constexpr s32 kPageY = 329; // Zeile zum Blaettern ueber den Figuren und Effekten
+constexpr s32 kPageWidth = 284;
+constexpr s32 kPageHeight = 17;
+
+// Themen-Seiten haben nur zwei Reihen Namen, ihre Felder duerfen hoeher sein als die der vollen ersten Seite.
+constexpr s32 FigureHeight(s32 page)
+{
+    return page == 0 ? kFigureHeight : 19;
+}
+
+constexpr s32 FigureY(s32 page, s32 row) // Mitte
+{
+    return page == 0 ? kFigureY + row * kFigureStepY : 358 + row * 20;
+}
 } // namespace Layout
 
 enum class CreatorRow : u8
 {
     Name,
     Tabs,
+    Page, // nur bei Figuren und Effekten
     Colors,
     Ready
 };
@@ -259,6 +281,7 @@ struct CreatorPlayer
     CreatorTab tab = CreatorTab::Skin; // was gerade gewaehlt wird
     CreatorRow row = CreatorRow::Name;
     s32 cursor = 0; // Farbe bzw. Figur unter dem Tastaturzeiger
+    s32 page = 0;   // aufgeschlagene Seite bei Figuren und Effekten
 
     u8& Chosen()
     {
@@ -291,10 +314,34 @@ struct CreatorPlayer
         return Named() ? Layout::kFigureColumns : Layout::kGridColumns;
     }
 
+    // Erste Auswahl der Seite und dahinter
+    s32 First() const
+    {
+        return Named() && page > 0 ? Classic() + (page - 1) * kPerTheme : 0;
+    }
+
+    s32 End() const
+    {
+        return !Named() ? Options() : (page > 0 ? First() + kPerTheme : Classic());
+    }
+
     void SelectTab(CreatorTab next)
     {
         tab = next;
         cursor = Chosen();
+        page = !Named() || cursor < Classic() ? 0 : 1 + (cursor - Classic()) / kPerTheme;
+    }
+
+    void Turn(s32 step)
+    {
+        page = (page + step + kPageCount) % kPageCount;
+        cursor = Chosen() >= First() && Chosen() < End() ? Chosen() : First();
+    }
+
+private:
+    s32 Classic() const
+    {
+        return tab == CreatorTab::Chant ? kClassicChants : kClassicFigures;
     }
 };
 
@@ -321,26 +368,26 @@ struct Creator
     void Up()
     {
         CreatorPlayer& p = Current();
-        if (p.row == CreatorRow::Colors && p.cursor >= p.Columns())
+        if (p.row == CreatorRow::Colors && p.cursor - p.First() >= p.Columns())
         {
             p.cursor -= p.Columns();
         }
         else if (p.row != CreatorRow::Name)
         {
-            p.row = static_cast<CreatorRow>(static_cast<u8>(p.row) - 1);
+            StepRow(-1);
         }
     }
 
     void Down()
     {
         CreatorPlayer& p = Current();
-        if (p.row == CreatorRow::Colors && p.cursor + p.Columns() < p.Options())
+        if (p.row == CreatorRow::Colors && p.cursor + p.Columns() < p.End())
         {
             p.cursor += p.Columns();
         }
         else if (p.row != CreatorRow::Ready)
         {
-            p.row = static_cast<CreatorRow>(static_cast<u8>(p.row) + 1);
+            StepRow(1);
         }
     }
 
@@ -371,7 +418,7 @@ struct Creator
         }
         else
         {
-            p.row = CreatorRow::Colors;
+            StepRow(1);
         }
     }
 
@@ -405,6 +452,10 @@ struct Creator
         }
         p.Chosen() = static_cast<u8>(option);
         p.cursor = option;
+        if (p.tab == CreatorTab::Figure && option >= kClassicFigures) // bringt ihren Effekt mit, der bleibt aenderbar
+        {
+            p.profile.chant = static_cast<u8>(kClassicChants + option - kClassicFigures);
+        }
         p.ready = false;
     }
 
@@ -443,6 +494,11 @@ struct Creator
                 }
             }
         }
+        else if (p.Named() && inside(mid - kPageWidth / 2, kPageY, kPageWidth, kPageHeight))
+        {
+            p.row = CreatorRow::Page;
+            p.Turn(rx < mid ? -1 : 1);
+        }
         else if (inside(mid - 80, kReadyY, 160, 30))
         {
             p.row = CreatorRow::Ready;
@@ -451,16 +507,17 @@ struct Creator
         else
         {
             const bool figures = p.Named();
-            for (s32 i = 0; i < p.Options(); ++i)
+            const s32 first = p.First();
+            for (s32 i = 0; i < p.End() - first; ++i)
             {
                 const s32 cx = figures ? kFigureX + (i % kFigureColumns) * kFigureStepX : kGridX + (i % kGridColumns) * kGridStepX;
-                const s32 cy = figures ? kFigureY + (i / kFigureColumns) * kFigureStepY : kGridY + (i / kGridColumns) * kGridStepY;
+                const s32 cy = figures ? FigureY(p.page, i / kFigureColumns) : kGridY + (i / kGridColumns) * kGridStepY;
                 const s32 w = figures ? kFigureWidth : 2 * kSwatchRadius + 1;
-                const s32 h = figures ? kFigureHeight : 2 * kSwatchRadius + 1;
+                const s32 h = figures ? FigureHeight(p.page) : 2 * kSwatchRadius + 1;
                 if (inside(cx - w / 2, cy - h / 2, w, h))
                 {
                     p.row = CreatorRow::Colors;
-                    Pick(i);
+                    Pick(first + i);
                     return;
                 }
             }
@@ -468,6 +525,15 @@ struct Creator
     }
 
 private:
+    void StepRow(s32 step)
+    {
+        CreatorPlayer& p = Current();
+        do
+        {
+            p.row = static_cast<CreatorRow>(static_cast<s32>(p.row) + step);
+        } while (p.row == CreatorRow::Page && !p.Named());
+    }
+
     void Sideways(s32 step)
     {
         CreatorPlayer& p = Current();
@@ -479,9 +545,14 @@ private:
                 p.SelectTab(static_cast<CreatorTab>(next));
             }
         }
+        else if (p.row == CreatorRow::Page)
+        {
+            p.Turn(step);
+        }
         else if (p.row == CreatorRow::Colors)
         {
-            p.cursor = (p.cursor + step + p.Options()) % p.Options();
+            const s32 count = p.End() - p.First();
+            p.cursor = p.First() + (p.cursor - p.First() + step + count) % count;
         }
     }
 };

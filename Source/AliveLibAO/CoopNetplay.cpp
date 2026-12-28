@@ -36,6 +36,7 @@
 #include "../AliveLibCommon/Netplay/NetplayInput.hpp"
 #include "../AliveLibCommon/Netplay/SessionEnd.hpp"
 #include "../AliveLibCommon/Netplay/StateHash.hpp"
+#include "CoopAbility.hpp"
 #include "../AliveLibCommon/Netplay/Net/NetSession.hpp"
 
 #ifdef _WIN32
@@ -196,6 +197,10 @@ void WalkState(Netplay::StateHasher* hash, std::string* text)
         hash->AddU16(static_cast<u16>(sRescuedMudokons_5076C0));
         hash->AddBytes(sSwitchStates_505568.mData, sizeof(sSwitchStates_505568.mData));
     }
+    if (hash)
+    {
+        CoopAbilityHash(*hash);
+    }
     put(std::snprintf(line, sizeof(line), "killedMuds=%d rescuedMuds=%d\n", sKilledMudokons_5076BC, sRescuedMudokons_5076C0));
 
     // Schalter zu 32 je Zeile, damit fc die Stelle zeigt
@@ -339,6 +344,10 @@ public:
         if (mBot)
         {
             localPad = BotPad(mLockstep->Current() + mDelay);
+            if (mTicks % 45 < 2)
+            {
+                localPad |= Netplay::kCoopAbility; // der Bot probiert auch die Faehigkeit seiner Figur
+            }
         }
         if (mArgs.botAnswer != 0)
         {
@@ -479,11 +488,7 @@ public:
         }
         DrainOutsideSession();
         UpdateTitle();
-        if (Connected() && !mProfileSent)
-        {
-            mProfileSent = true;
-            ShareProfile(CoopProfile(IsHost() ? 0u : 1u), false);
-        }
+        SendProfileOnce();
     }
 
     bool Connected() const
@@ -514,6 +519,15 @@ public:
         return !IsHost() && mPendingStart != nullptr;
     }
 
+    void SendProfileOnce()
+    {
+        if (Connected() && !mProfileSent)
+        {
+            mProfileSent = true;
+            ShareProfile(CoopProfile(IsHost() ? 0u : 1u), false);
+        }
+    }
+
     void ShareProfile(const Netplay::AbeProfile& profile, bool ready)
     {
         Netplay::ProfileMsg msg{};
@@ -526,8 +540,9 @@ public:
         mNet->Send(msg); // ohne Verbindung ohne Wirkung
     }
 
-    static void ReceiveProfile(const Netplay::ProfileMsg& msg)
+    void ReceiveProfile(const Netplay::ProfileMsg& msg)
     {
+        mPartnerKnown = true;
         const auto end = std::find(msg.name.begin(), msg.name.end(), '\0');
         const Netplay::AbeProfile profile{
             Netplay::CleanName(std::string(msg.name.begin(), end)),
@@ -551,8 +566,9 @@ public:
             bool waitLogged = false;
             WaitUntil([&] {
                 DrainOutsideSession();
+                SendProfileOnce();
                 const bool finalSeen = mEnded && mHistory.RemoteHash(mEndFrame).has_value();
-                if (Connected() && Netplay::HostMayStart(mEnded, finalSeen))
+                if (Connected() && mPartnerKnown && Netplay::HostMayStart(mEnded, finalSeen))
                 {
                     if (waitLogged)
                     {
@@ -593,6 +609,8 @@ public:
             s.xpos = fields.xpos;
             s.ypos = fields.ypos;
             s.freeRoam = mArgs.freeRoam ? 1 : 0;
+            s.figure[0] = mArgs.abilities ? CoopProfile(0).figure : 0;
+            s.figure[1] = mArgs.abilities ? CoopProfile(1).figure : 0;
             save = std::move(mSaveToLoad);
             mSaveToLoad.clear();
             s.loadSave = save.empty() ? 0 : 1;
@@ -610,6 +628,7 @@ public:
         {
             WaitUntil([this] {
                 DrainOutsideSession();
+                SendProfileOnce(); // ohne die Figur des Gastes beginnt der Host nicht
                 return mPendingStart != nullptr;
             });
             s = *mPendingStart;
@@ -656,6 +675,7 @@ public:
             }
         }
 
+        CoopAbilitySetFigures(s.figure[0], s.figure[1]); // auf beiden PCs die Werte des Hosts
         LOG_INFO(Netplay::StartSessionLine(IsHost(), s));
         mFreeRoam = s.freeRoam != 0;
 
@@ -729,6 +749,7 @@ private:
         LOG_INFO("NETPLAY-SESSION-END session=" << mSessionNumber << " simFrames=" << mSimFrames << " ticks=" << mTicks << " endFrame=" << endFrame << " ledgerPending=" << mLedger.Pending());
         mInSession = false;
         mEnded = true;
+        CoopAbilityClearFigures();
         mEndFrame = endFrame;
         mLastScheduled = Netplay::LastScheduledFrame(mLockstep->Current(), mDelay);
         mLockstep.reset();
@@ -1030,6 +1051,7 @@ private:
     Netplay::StateHasher mInputHash;
     bool mSummaryWritten = false;
     bool mProfileSent = false;
+    bool mPartnerKnown = false; // Profil des Mitspielers ist da: seine Figur bestimmt seine Faehigkeit
     bool mLoadBlockedSeen = false; // Ladeschutz hat einmal gegriffen (-netbot_menu_load)
     u32 mBotAskedTicks = 0;        // -netbot_answer: Takte, die die Frage an den lokalen Slot offen ist
     std::string mTitleNote;

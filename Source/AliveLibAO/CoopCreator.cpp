@@ -1,5 +1,6 @@
 #include "stdafx_ao.h"
 #include "CoopCreator.hpp"
+#include "../AliveLibCommon/Netplay/Abilities.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -191,10 +192,50 @@ constexpr Figure kFigures[Netplay::kFigureCount] = {
     {"GLUT", "skins/glut.abeskin"},
     {"PFEILGIFT", "skins/pfeilgift.abeskin"},
     {"FLICKEN", "skins/flicken.abeskin"},
+    // Themes, je kPerTheme Figuren
+    {"KUERBIS", "skins/kuerbis.abeskin"},
+    {"GRAF ABE", "skins/vampir.abeskin"},
+    {"HEXE", "skins/hexe.abeskin"},
+    {"WERWOLF", "skins/werwolf.abeskin"},
+    {"GESPENST", "skins/gespenst.abeskin"},
+    {"SENSENMANN", "skins/sensenmann.abeskin"},
+    {"FROST", "skins/frost.abeskin"},
+    {"SCHNEEMANN", "skins/schneemann.abeskin"},
+    {"SANTA", "skins/santa.abeskin"},
+    {"RENTIER", "skins/rentier.abeskin"},
+    {"YETI", "skins/yeti.abeskin"},
+    {"EISKOENIG", "skins/eiskoenig.abeskin"},
+    {"PIRAT", "skins/pirat.abeskin"},
+    {"KRAKE", "skins/krake.abeskin"},
+    {"HAI", "skins/hai.abeskin"},
+    {"KANONIER", "skins/kanonier.abeskin"},
+    {"PAPAGEI", "skins/papagei.abeskin"},
+    {"NEPTUN", "skins/neptun.abeskin"},
+    {"NEON", "skins/cyber.abeskin"},
+    {"HACKER", "skins/hacker.abeskin"},
+    {"ROBOTER", "skins/roboter.abeskin"},
+    {"CYBORG", "skins/cyborg.abeskin"},
+    {"ARCADE", "skins/arcade.abeskin"},
+    {"SAMURAI", "skins/samurai.abeskin"},
+    {"PHARAO", "skins/pharao.abeskin"},
+    {"ANUBIS", "skins/anubis.abeskin"},
+    {"MUMIE", "skins/mumie.abeskin"},
+    {"BASTET", "skins/bastet.abeskin"},
+    {"SKARABAEUS", "skins/skarabaeus.abeskin"},
+    {"RA", "skins/ra.abeskin"},
 };
 
 // Reihenfolge = AbeProfile::chant und Netplay::Chant::Painter::Draw
-constexpr const char* kChants[Netplay::kChantCount] = {"ORIGINAL", "VOEGEL", "HAENDE", "URKLANG", "PUPPE", "SHRYKULL"};
+constexpr const char* kChants[Netplay::kChantCount] = {
+    "ORIGINAL", "VOEGEL", "HAENDE", "URKLANG", "PUPPE", "SHRYKULL",
+    "KUERBISSE", "BLUTMOND", "HEXENKESSEL", "WOLFSRUDEL", "SPUK", "SEELENUHR",
+    "EISZEIT", "SCHNEEBALL", "SCHLITTEN", "POLARLICHT", "LAWINE", "SCHWERTER",
+    "SCHIFF", "FANGARME", "HAIANGRIFF", "LUNTE", "SCHATZKARTE", "STRUDEL",
+    "HACK", "TROJANER", "ZAHNRAEDER", "LASERSCAN", "PILLENJAGD", "NEONKLINGE",
+    "HORUS", "WAAGE", "BANDAGEN", "KATZEN", "SONNENKUGEL", "FALKE"};
+static_assert(Netplay::kChantCount == Netplay::Chant::kEffects, "Namen und Effekte muessen zusammenpassen");
+
+constexpr const char* kPages[Netplay::kPageCount] = {"KLASSIK", "HALLOWEEN", "WINTER", "PIRATEN", "CYBER", "AEGYPTEN"};
 
 // Skin-Datei der Figur, beim ersten Gebrauch geladen. Ohne Datei leer: dann bleibt es beim Original.
 const Netplay::AbeSkin& SkinOf(s32 figure)
@@ -585,15 +626,43 @@ void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32
 
         const bool figures = p.Named();
         const bool chantTab = p.tab == Netplay::CreatorTab::Chant;
-        for (s32 n = 0; figures && n < p.Options(); ++n)
+        if (figures)
         {
-            const s32 fx = L::kFigureX + i * L::kPanelStep + (n % L::kFigureColumns) * L::kFigureStepX;
-            const s32 fy = L::kFigureY + (n / L::kFigureColumns) * L::kFigureStepY - L::kFigureHeight / 2;
+            const s32 left = x - L::kPageWidth / 2;
+            cv.Blend(left, L::kPageY, L::kPageWidth, L::kPageHeight, {0x3a, 0x2a, 0x14}, 200);
+            Text(cv, a, kPages[p.page], x, L::kPageY + 2, gold, 0.6f);
+            for (s32 dy = -5; dy <= 5; ++dy) // Pfeile
+            {
+                const s32 w = 6 - (dy < 0 ? -dy : dy);
+                cv.Blend(left + 14 - w, L::kPageY + L::kPageHeight / 2 + dy, w, 1, gold, 255);
+                cv.Blend(left + L::kPageWidth - 14, L::kPageY + L::kPageHeight / 2 + dy, w, 1, gold, 255);
+            }
+            marker(p.row == CreatorRow::Page, left, L::kPageY, L::kPageWidth, L::kPageHeight);
+        }
+        for (s32 n = p.First(); figures && n < p.End(); ++n)
+        {
+            const s32 cell = n - p.First();
+            const s32 fx = L::kFigureX + i * L::kPanelStep + (cell % L::kFigureColumns) * L::kFigureStepX;
+            const s32 fh = L::FigureHeight(p.page);
+            const s32 fy = L::FigureY(p.page, cell / L::kFigureColumns) - fh / 2;
             const bool on = n == (chantTab ? p.profile.chant : p.profile.figure);
-            cv.Blend(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight, on ? Rgb{190, 120, 40} : Rgb{0x1c, 0x13, 0x0a}, on ? 150 : 200);
-            cv.Rect(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight, 1, on ? Rgb{0xff, 0xe9, 0xa8} : Rgb{0x8a, 0x6a, 0x3a});
-            Text(cv, a, chantTab ? kChants[n] : kFigures[n].name, fx, fy + 2, on ? white : dim, 0.55f);
-            marker(p.row == CreatorRow::Colors && p.cursor == n, fx - L::kFigureWidth / 2, fy, L::kFigureWidth, L::kFigureHeight);
+            cv.Blend(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, fh, on ? Rgb{190, 120, 40} : Rgb{0x1c, 0x13, 0x0a}, on ? 150 : 200);
+            cv.Rect(fx - L::kFigureWidth / 2, fy, L::kFigureWidth, fh, 1, on ? Rgb{0xff, 0xe9, 0xa8} : Rgb{0x8a, 0x6a, 0x3a});
+            const char* const label = chantTab ? kChants[n] : kFigures[n].name;
+            Text(cv, a, label, fx, fy + (fh - 13) / 2, on ? white : dim, TextWidth(label, 0.5f) > L::kFigureWidth - 6 ? 0.45f : 0.5f);
+            marker(p.row == CreatorRow::Colors && p.cursor == n, fx - L::kFigureWidth / 2, fy, L::kFigureWidth, fh);
+        }
+
+        if (p.tab == Netplay::CreatorTab::Figure && p.page > 0) // Platz unter den sechs Figuren eines Themes: was kann sie?
+        {
+            const s32 shown = p.row == CreatorRow::Colors && focus ? p.cursor : p.profile.figure;
+            const Netplay::Ability ability = Netplay::AbilityOf(shown);
+            if (shown >= p.First() && shown < p.End() && ability != Netplay::Ability::None)
+            {
+                const Netplay::AbilityInfo& info = Netplay::InfoOf(ability);
+                Text(cv, a, info.passive ? "WIRKT VON SELBST" : "TASTE F ODER L3", x, 393, dim, 0.5f);
+                Text(cv, a, info.what, x, 408, gold, 0.6f);
+            }
         }
 
         const s32 chosen = p.tab == Netplay::CreatorTab::Cloth ? p.profile.cloth : p.profile.skin;

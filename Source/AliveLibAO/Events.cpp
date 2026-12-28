@@ -6,6 +6,7 @@
 #include "PsxDisplay.hpp"
 #if NETPLAY_COOP
 #include "Abe.hpp" // COOP:
+#include "CoopAbility.hpp"
 #include "CoopState.hpp" // COOP:
 #include "../AliveLibCommon/Netplay/EventSlots.hpp" // COOP:
 #endif
@@ -74,6 +75,10 @@ BaseGameObject* CoopEventGetForPlayer(u32 player, s16 eventType)
 
 void CC Event_Broadcast_417220(s32 eventType, BaseGameObject* pObject)
 {
+    if (CoopAbilityMutes(eventType, pObject))
+    {
+        return; // COOP: Samtpfoten
+    }
     sCoopEventSlots.Broadcast(CoopBroadcastSlot(), static_cast<u32>(eventType), pObject);
 }
 

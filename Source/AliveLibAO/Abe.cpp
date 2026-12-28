@@ -64,6 +64,7 @@
 
 #include "TestAnimation.hpp"
 #if NETPLAY_COOP
+#include "CoopAbility.hpp"
 #include "CoopCreator.hpp"
 #include "CoopState.hpp" // COOP:
 #include "CoopTravel.hpp" // COOP: Task 11
@@ -1237,6 +1238,13 @@ void Abe::vUpdate_41FDB0()
             field_2A8_flags.Clear(Flags_2A8::e2A8_Bit7);
         }
 
+#if NETPLAY_COOP
+        if (CoopAbilityMoves(*this))
+        {
+            return; // COOP: eine Faehigkeit bewegt ihn (Fledermaus, Sprint, Fangarm ...)
+        }
+#endif
+
         if (sDDCheat_FlyingEnabled_50771C && sControlledCharacter_50767C == this)
         {
             VOnTrapDoorOpen();
@@ -2054,6 +2062,13 @@ u8** Abe::StateToAnimResource_4204F0(s16 motion)
     field_128_resource_idx = res_idx;
     return field_1A4_resources.res[res_idx];
 }
+
+#if NETPLAY_COOP
+void CoopAbeAnimation(Abe& hero, s16 motion)
+{
+    hero.field_10_anim.Set_Animation_Data_402A40(AO::AnimRec(sAbeFrameOffsetTable_4C61A0[motion]).mFrameTableOffset, hero.StateToAnimResource_4204F0(motion));
+}
+#endif
 
 void Abe::ToIdle_422D50()
 {
@@ -3563,6 +3578,13 @@ s16 Abe::VTakeDamage(BaseGameObject* pFrom)
 
 s16 Abe::VTakeDamage_4214E0(BaseGameObject* pFrom)
 {
+#if NETPLAY_COOP
+    if (CoopAbilityAbsorbs(*this, pFrom))
+    {
+        return 0; // COOP: Blechpanzer, Kugel oder gerade unverwundbar
+    }
+#endif
+
     SND_Seq_Stop_477A60(SeqId::eMudokonChant1_11);
 
     const auto old_say = field_130_say;
@@ -7466,10 +7488,12 @@ void Abe::Motion_61_Respawn_42CD20()
                         {
                             CoopPrepareRespawnBeside(*this, *pCoopPartner);
                         }
+                        CoopAbilityRespawn(*this); // COOP: Extraleben, Aufschub
                     }
                     else if (coopPlan == RespawnPlan::eJoinPartner)
                     {
                         CoopPrepareRespawnBeside(*this, *pCoopPartner); // COOP: kein Neustart, der Partner bleibt im Bild
+                        CoopAbilityRespawn(*this);
                     }
                     else if (coopSlot >= 0 && CoopRestoreHeroSnapshot(static_cast<u32>(coopSlot), *this))
                     {

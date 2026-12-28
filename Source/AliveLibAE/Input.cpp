@@ -1269,6 +1269,7 @@ static u32 CoopAnswerBits(bool bKeyboard, bool bGamepad)
 {
     constexpr u32 kYes = 1u << 25; // = kCoopYes
     constexpr u32 kNo = 1u << 26;  // = kCoopNo
+    constexpr u32 kAbility = 1u << 27; // = kCoopAbility: F bzw. L3 (ist gerade eine Abfrage offen, zaehlt L3 nur als Ja)
     u32 bits = 0;
     if (bKeyboard)
     {
@@ -1280,13 +1281,17 @@ static u32 CoopAnswerBits(bool bKeyboard, bool bGamepad)
         {
             bits |= kNo;
         }
+        if (Input_GetKeyState_4EDD20('F'))
+        {
+            bits |= kAbility;
+        }
     }
     #if USE_SDL3
     if (bGamepad && sJoystickEnabled_5C9F70 && pSDLController)
     {
         if (SDL_GetGamepadButton(pSDLController, SDL_GAMEPAD_BUTTON_LEFT_STICK))
         {
-            bits |= kYes;
+            bits |= kYes | kAbility;
         }
         if (SDL_GetGamepadButton(pSDLController, SDL_GAMEPAD_BUTTON_RIGHT_STICK))
         {

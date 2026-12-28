@@ -5,6 +5,9 @@
 #include "Psx_common.hpp"
 #include "PathData.hpp"
 #include "Math.hpp"
+#if NETPLAY_COOP
+#include "CoopAbility.hpp"
+#endif
 
 // windows.h pollution fix
 #undef min
@@ -25,11 +28,17 @@ void CC Collisions::Factory_40CEC0(const CollisionInfo* pCollisionInfo, const u8
 
 void Collisions::dtor_40CFB0()
 {
+#if NETPLAY_COOP
+    CoopAbilityForgetLines(); // COOP: die Eisbruecke gehoerte zu den alten Linien
+#endif
     ao_delete_free_447540(field_0_pArray);
 }
 
 Collisions* Collisions::ctor_40CF30(const CollisionInfo* pCollisionInfo, const u8* ppPathData)
 {
+#if NETPLAY_COOP
+    CoopAbilityForgetLines(); // COOP: die Eisbruecke gehoerte zu den alten Linien
+#endif
     field_8_item_count = pCollisionInfo->field_10_num_collision_items;
     field_4_current_item_count = static_cast<u16>(pCollisionInfo->field_10_num_collision_items);
 

@@ -12,6 +12,8 @@
 #include "Netplay/AbeFrameDecode.hpp"
 #include "Netplay/AbeProfile.hpp"
 #include "Netplay/ChantFx.hpp"
+#include "Netplay/AbilityFx.hpp"
+#include "Netplay/Abilities.hpp"
 #include "Netplay/AbeSkin.hpp"
 #include "Netplay/ActiveCells.hpp"
 #include "Netplay/BotInput.hpp"
@@ -1009,13 +1011,13 @@ TEST(Protocol, HelloRundreise) {
 
 static Netplay::StartSession BeispielStartSession()
 {
-    return {3, 30, 0x01020304u, {1, 37, 8, 0, 4}, 1, 0x0102, 2, 3, -5, -32768, 1, 1};
+    return {3, 30, 0x01020304u, {1, 37, 8, 0, 4}, 1, 0x0102, 2, 3, -5, -32768, 1, 1, {13, 42}};
 }
 
 TEST(Protocol, StartSessionRundreiseMitNegativenKoordinaten) {
     const Netplay::StartSession a = BeispielStartSession();
     const auto bytes = Netplay::Encode(a);
-    EXPECT_EQ(1u + 1u + 2u + 4u + 5u + 1u + 3u * 2u + 2u * 2u + 1u + 1u, bytes.size());
+    EXPECT_EQ(1u + 1u + 2u + 4u + 5u + 1u + 3u * 2u + 2u * 2u + 1u + 1u + 2u, bytes.size());
     Netplay::Message m;
     ASSERT_TRUE(Netplay::Decode(bytes.data(), bytes.size(), m));
     const auto& b = std::get<Netplay::StartSession>(m);
@@ -1031,6 +1033,8 @@ TEST(Protocol, StartSessionRundreiseMitNegativenKoordinaten) {
     EXPECT_EQ(-32768, b.ypos);
     EXPECT_EQ(1, b.freeRoam); // -coop_free des Hosts gilt fuer beide
     EXPECT_EQ(1, b.loadSave);
+    EXPECT_EQ(13, b.figure[0]);
+    EXPECT_EQ(42, b.figure[1]);
 }
 
 TEST(Protocol, InputRundreiseVolleBreite) {
@@ -1071,8 +1075,8 @@ TEST(Protocol, UebrigeNachrichtenRundreise) {
     EXPECT_EQ(2, std::get<Netplay::Bye>(m).reason);
 }
 
-TEST(Protocol, ProtokollVersionFuenfMitSpielstand) {
-    EXPECT_EQ(8, Netplay::kProtocolVersion);
+TEST(Protocol, ProtokollVersionNeunMitFiguren) {
+    EXPECT_EQ(9, Netplay::kProtocolVersion);
 }
 
 TEST(Protocol, ChallengeUndAuthRundreise) {
@@ -1929,7 +1933,7 @@ TEST(NetplayLobby, StartSessionZeile) {
     s.xpos = 1378;
     s.ypos = 83;
     s.freeRoam = 1;
-    EXPECT_EQ("NETPLAY-STARTSESSION role=guest delay=3 checksum=30 frameCount=1234 rng=1,2,3,4,5 startInMap=0 level=1 path=15 camera=1 x=1378 y=83 coopFree=1",
+    EXPECT_EQ("NETPLAY-STARTSESSION role=guest delay=3 checksum=30 frameCount=1234 rng=1,2,3,4,5 startInMap=0 level=1 path=15 camera=1 x=1378 y=83 coopFree=1 figures=0,0",
               Netplay::StartSessionLine(false, s));
 }
 
@@ -2793,8 +2797,30 @@ TEST(AbeProfil, ChantInDateiUndAlteDateiOhneChant)
     ASSERT_TRUE(Netplay::ParseProfile("ABE\n2\n4\n7\n", q)); // Stand vor den Effekten
     EXPECT_EQ(7, q.figure);
     EXPECT_EQ(0, q.chant);
-    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n7\n6\n", q));
+    EXPECT_FALSE(Netplay::ParseProfile("ABE\n2\n4\n7\n36\n", q));
 }
+
+namespace {
+// Klickt sich in der rechten Spalte durch alle Seiten: jeder Knopf muss genau seinen Eintrag treffen.
+void AlleKnoepfe(Netplay::Creator& c, int tab, int count, int classic, const u8& chosen)
+{
+    namespace L = Netplay::Layout;
+    c.Click(312 + L::kTabX + tab * L::kTabStep, 310);
+    int n = 0;
+    for (int page = 0; page < Netplay::kPageCount; ++page)
+    {
+        const int end = page == 0 ? classic : n + Netplay::kPerTheme;
+        for (int i = 0; n < end; ++n, ++i)
+        {
+            c.Click(312 + L::kFigureX + (i % 3) * L::kFigureStepX, L::kFigureY + (i / 3) * L::kFigureStepY);
+            EXPECT_EQ(n, chosen);
+        }
+        c.Click(312 + 280, L::kPageY + 8); // rechter Pfeil
+    }
+    EXPECT_EQ(count, n);
+    EXPECT_EQ(0, c.player[1].page); // einmal rundherum
+}
+} // namespace
 
 TEST(Ersteller, ChantPerTastaturUndMaus)
 {
@@ -2806,15 +2832,125 @@ TEST(Ersteller, ChantPerTastaturUndMaus)
     }
     EXPECT_EQ(Netplay::CreatorTab::Chant, c.player[0].tab);
     c.Confirm();
-    c.Left(); // vom ersten auf den letzten
+    EXPECT_EQ(Netplay::CreatorRow::Page, c.player[0].row);
+    c.Confirm();
+    c.Left(); // vom ersten auf den letzten der Seite
     c.Confirm();
     EXPECT_EQ(5, c.player[0].profile.chant);
     EXPECT_EQ(0, c.player[0].profile.figure);
-    c.Click(312 + 56 + 3 * 72, 310); // rechte Spalte, Reiter CHANT
-    for (int i = 0; i < Netplay::kChantCount; ++i)
+    AlleKnoepfe(c, 3, Netplay::kChantCount, Netplay::kClassicChants, c.player[1].profile.chant);
+}
+
+TEST(Ersteller, BlaetternUndPassenderChant)
+{
+    Netplay::Creator c;
+    c.Down();
+    c.Right();
+    c.Right();
+    c.Confirm();
+    c.Left(); // von der ersten Seite rueckwaerts auf die letzte
+    EXPECT_EQ(Netplay::kPageCount - 1, c.player[0].page);
+    c.Confirm();
+    c.Left();
+    c.Confirm();
+    EXPECT_EQ(Netplay::kFigureCount - 1, c.player[0].profile.figure);
+    EXPECT_EQ(Netplay::kChantCount - 1, c.player[0].profile.chant); // bringt ihren Effekt mit
+    c.player[0].SelectTab(Netplay::CreatorTab::Skin);
+    EXPECT_EQ(0, c.player[0].page);
+    c.player[0].SelectTab(Netplay::CreatorTab::Figure); // schlaegt die Seite der gewaehlten Figur auf
+    EXPECT_EQ(Netplay::kPageCount - 1, c.player[0].page);
+}
+
+TEST(Faehigkeit, JedeThemeFigurNachDerErstenHatIhreEigene)
+{
+    using Netplay::Ability;
+    for (int f = 0; f < Netplay::kClassicFigures; ++f)
     {
-        c.Click(312 + 68 + (i % 3) * 96, 342 + (i / 3) * 18);
-        EXPECT_EQ(i, c.player[1].profile.chant);
+        EXPECT_EQ(Ability::None, Netplay::AbilityOf(f));
+    }
+    int next = 1;
+    for (int f = Netplay::kClassicFigures; f < Netplay::kFigureCount; ++f)
+    {
+        if ((f - Netplay::kClassicFigures) % Netplay::kPerTheme == 0)
+        {
+            EXPECT_EQ(Ability::None, Netplay::AbilityOf(f));
+        }
+        else
+        {
+            EXPECT_EQ(next++, static_cast<int>(Netplay::AbilityOf(f)));
+            EXPECT_STRNE("", Netplay::InfoOf(Netplay::AbilityOf(f)).name);
+        }
+    }
+    EXPECT_EQ(static_cast<int>(Ability::Count), next);
+    EXPECT_EQ(Ability::None, Netplay::AbilityOf(-1)); // Werte aus dem Netz
+    EXPECT_EQ(Ability::None, Netplay::AbilityOf(255));
+}
+
+TEST(Faehigkeit, UhrMitDauerAbkuehlungUndLadungen)
+{
+    const Netplay::AbilityInfo lang = {"", "", 3, 2, 0, false};
+    Netplay::AbilityClock c;
+    c.NewSection(lang);
+    ASSERT_TRUE(c.Ready(lang));
+    c.Start(lang);
+    EXPECT_FALSE(c.Ready(lang));
+    EXPECT_FALSE(c.Step(lang));
+    EXPECT_FALSE(c.Step(lang));
+    EXPECT_TRUE(c.Step(lang)); // laeuft ab, jetzt erst kuehlt sie ab
+    EXPECT_FALSE(c.Ready(lang));
+    c.Step(lang);
+    c.Step(lang);
+    EXPECT_TRUE(c.Ready(lang));
+
+    const Netplay::AbilityInfo knapp = {"", "", 0, 1, 2, false};
+    c = {};
+    c.NewSection(knapp);
+    for (int i = 0; i < 2; ++i)
+    {
+        ASSERT_TRUE(c.Ready(knapp));
+        c.Start(knapp);
+        c.Step(knapp);
+    }
+    EXPECT_FALSE(c.Ready(knapp)); // beide Ladungen weg
+    c.NewSection(knapp);
+    EXPECT_TRUE(c.Ready(knapp));
+}
+
+TEST(Faehigkeit, TasteKollidiertNicht)
+{
+    EXPECT_EQ(0u, Netplay::kCoopAbility & (kCoopYes | kCoopNo | 0xFFFFu));
+}
+
+TEST(Faehigkeit, JedesBildZeichnetEtwas)
+{
+    namespace C = Netplay::Chant;
+    static C::Stage st;
+    for (int mark = 0; mark < 25; ++mark)
+    {
+        for (const float dir : {-1.0f, 1.0f})
+        {
+            C::AbilityBegin(st, 7);
+            C::AbilityShape a;
+            a.mark = mark;
+            a.p = {320, 300};
+            a.q = {420, 330};
+            a.age = 6;
+            a.left = 12;
+            a.dir = dir;
+            C::DrawAbility(st, a);
+            float sum = 0;
+            for (const bool front : {false, true})
+            {
+                for (C::Light* l : st.Lights(front))
+                {
+                    if (!l->Empty())
+                    {
+                        sum += 1;
+                    }
+                }
+            }
+            EXPECT_GT(sum, 0) << mark;
+        }
     }
 }
 
@@ -2877,10 +3013,12 @@ TEST(Chant, JederEffektLeuchtetUndHoertAuf)
         s.victim = victim;
         painter->Draw(effect, s);
         s32 x0 = Fx::kW, y0 = Fx::kH, x1 = -1, y1 = -1;
-        for (s32 i = 0; i < 3; ++i)
+        for (const auto& lights : {painter->Back(), painter->Front()})
         {
-            painter->mBack[i].Finish(x0, y0, x1, y1);
-            painter->mFront[i].Finish(x0, y0, x1, y1);
+            for (Fx::Light* light : lights)
+            {
+                light->Finish(x0, y0, x1, y1);
+            }
         }
         if (x1 >= x0)
         {
@@ -2920,6 +3058,7 @@ TEST(Ersteller, FigurPerTastaturUndMaus)
     c.Right();
     c.Right();
     c.Confirm();
+    c.Confirm(); // an der Blaetterzeile vorbei
     c.Right();
     c.Confirm();
     EXPECT_EQ(1, c.player[0].profile.figure);
@@ -2931,12 +3070,7 @@ TEST(Ersteller, FigurPerTastaturUndMaus)
     c.Down();
     c.Down(); // in der letzten Zeile steht nur eine Figur: weiter zu FERTIG
     EXPECT_EQ(Netplay::CreatorRow::Ready, c.player[0].row);
-    c.Click(312 + 56 + 2 * 72, 310); // rechte Spalte, Reiter FIGUR
-    for (int i = 0; i < Netplay::kFigureCount; ++i) // jeder Knopf trifft genau seine Figur
-    {
-        c.Click(312 + 68 + (i % 3) * 96, 342 + (i / 3) * 18);
-        EXPECT_EQ(i, c.player[1].profile.figure);
-    }
+    AlleKnoepfe(c, 2, Netplay::kFigureCount, Netplay::kClassicFigures, c.player[1].profile.figure);
     EXPECT_FALSE(c.player[1].ready);
 }
 
