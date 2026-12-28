@@ -1,8 +1,8 @@
-# All 36 chant effects
+# Chant effects: the first 36
 
 Pick yours under **CHANT** on the character creation screen. They only change the look: possessing a Slig works and takes exactly as long as in the original. These are previews at game speed; in the game the effects can look slightly different.
 
-[Back to the README](../README.md)
+[Back to the README](../README.md) · [The 50 newest chant effects](CHANTS-NEW.md)
 
 ## Classic
 

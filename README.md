@@ -2,13 +2,13 @@
 
 # Oddworld: Abe's Oddysee – Online Co-op
 
-**Two Abes. Two PCs. One adventure. 92 new outfits. 25 abilities.**
+**Two Abes. Two PCs. One adventure. 92 new outfits. 30 abilities.**
 
 A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.I.V.E.](https://github.com/AliveTeam/alive_reversing)
 
-### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#92-skins-25-abilities) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
+### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#92-skins-30-abilities) · [All chant effects](docs/CHANTS-NEW.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
 
-![Two players side by side with skins and abilities from the five ability themes](docs/media/abecoop.gif)
+![Two players side by side with skins and abilities from five of the themes](docs/media/abecoop.gif)
 
 *Left and right: the two players' own windows, recorded in the game and slightly brightened. Werewolf and Count Abe, ice king and reindeer, cannoneer and kraken, samurai and cyborg, Ra and scarab.*
 
@@ -21,7 +21,7 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 
 ## Make your own Abe
 
-When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. 25 of the skins also bring their own **ability**. Online, you see the other player's choice live, and the game starts once both are ready.
+When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. 30 of the skins also bring their own **ability**. Online, you see the other player's choice live, and the game starts once both are ready.
 
 <p align="center">
   <img src="docs/media/charakter-erstellung-v5.png" width="49%" alt="Character creation: fox spirit on the Japan page and mammoth">
@@ -30,11 +30,11 @@ When you start a new game, each player gives their Abe a **name** and picks **co
 
 <p align="center"><i>Left: character creation (in German). Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-### 92 skins, 25 abilities
+### 92 skins, 30 abilities
 
-Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: the classic skins, five themes with abilities and ten themes that are looks only.
+Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: the classic skins and 15 themes. Six of the themes have abilities, and every themed skin has its own chant effect.
 
-Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The classic skins, the first skin of each ability theme and the ten newest themes are looks only.
+Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. Skins without an ability are looks only.
 
 #### 👣 Classic
 
@@ -125,29 +125,31 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
   </tr>
 </table>
 
-### Ten more themes, looks only
-
 #### 🚀 Space
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/astronaut.gif" width="86" alt="Astronaut walking"><br><b>Astronaut</b><br><sub>ASTRONAUT</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/visitor.gif" width="86" alt="Visitor walking"><br><b>Visitor</b><br><sub>BESUCHER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stars.gif" width="86" alt="Starry sky walking"><br><b>Starry sky</b><br><sub>STERNE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cyclops.gif" width="86" alt="Cyclops walking"><br><b>Cyclops</b><br><sub>ZYKLOP</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/rocket.gif" width="86" alt="Rocket walking"><br><b>Rocket</b><br><sub>RAKETE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/astronaut.gif" width="86" alt="Astronaut walking"><br><b>Astronaut</b><br><sub>ASTRONAUT</sub><br><sub><b>Low gravity</b><br>Jump high, land softly</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/visitor.gif" width="86" alt="Visitor walking"><br><b>Visitor</b><br><sub>BESUCHER</sub><br><sub><b>Tractor beam</b><br>Lifts a Slig off the ground</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stars.gif" width="86" alt="Starry sky walking"><br><b>Starry sky</b><br><sub>STERNE</sub><br><sub><b>Swap places</b><br>Trade spots with your partner</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cyclops.gif" width="86" alt="Cyclops walking"><br><b>Cyclops</b><br><sub>ZYKLOP</sub><br><sub><b>Sticky puddle</b><br>Sligs and Slogs get stuck</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/rocket.gif" width="86" alt="Rocket walking"><br><b>Rocket</b><br><sub>RAKETE</sub><br><sub><b>Rocket launch</b><br>Shoots Abe up one floor</sub></td>
   </tr>
 </table>
+
+### Nine more themes, looks only
+
+Each of these 45 skins has its own chant effect, named below the skin. [See all of them in action](docs/CHANTS-NEW.md).
 
 #### 🏰 Middle Ages
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/knight.gif" width="86" alt="Knight walking"><br><b>Knight</b><br><sub>RITTER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/jester.gif" width="86" alt="Jester walking"><br><b>Jester</b><br><sub>HOFNARR</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/dragon.gif" width="86" alt="Dragon walking"><br><b>Dragon</b><br><sub>DRACHE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/wizard.gif" width="86" alt="Wizard walking"><br><b>Wizard</b><br><sub>ZAUBERER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/plaguedoctor.gif" width="86" alt="Plague doctor walking"><br><b>Plague doctor</b><br><sub>PESTDOKTOR</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/knight.gif" width="86" alt="Knight walking"><br><b>Knight</b><br><sub>RITTER</sub><br><sub>Chant: <b>Joust</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/jester.gif" width="86" alt="Jester walking"><br><b>Jester</b><br><sub>HOFNARR</sub><br><sub>Chant: <b>Jack-in-the-box</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/dragon.gif" width="86" alt="Dragon walking"><br><b>Dragon</b><br><sub>DRACHE</sub><br><sub>Chant: <b>Dragon fire</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/wizard.gif" width="86" alt="Wizard walking"><br><b>Wizard</b><br><sub>ZAUBERER</sub><br><sub>Chant: <b>Rune circle</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/plaguedoctor.gif" width="86" alt="Plague doctor walking"><br><b>Plague doctor</b><br><sub>PESTDOKTOR</sub><br><sub>Chant: <b>Ravens</b></sub></td>
   </tr>
 </table>
 
@@ -155,11 +157,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/sheriff.gif" width="86" alt="Sheriff walking"><br><b>Sheriff</b><br><sub>SHERIFF</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bandit.gif" width="86" alt="Bandit walking"><br><b>Bandit</b><br><sub>BANDIT</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cactus.gif" width="86" alt="Cactus walking"><br><b>Cactus</b><br><sub>KAKTUS</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/vulture.gif" width="86" alt="Vulture walking"><br><b>Vulture</b><br><sub>GEIER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cowboy.gif" width="86" alt="Ghost cowboy walking"><br><b>Ghost cowboy</b><br><sub>COWBOY</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/sheriff.gif" width="86" alt="Sheriff walking"><br><b>Sheriff</b><br><sub>SHERIFF</sub><br><sub>Chant: <b>High noon</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bandit.gif" width="86" alt="Bandit walking"><br><b>Bandit</b><br><sub>BANDIT</sub><br><sub>Chant: <b>Train robbery</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cactus.gif" width="86" alt="Cactus walking"><br><b>Cactus</b><br><sub>KAKTUS</sub><br><sub>Chant: <b>Spines</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/vulture.gif" width="86" alt="Vulture walking"><br><b>Vulture</b><br><sub>GEIER</sub><br><sub>Chant: <b>Vultures</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cowboy.gif" width="86" alt="Ghost cowboy walking"><br><b>Ghost cowboy</b><br><sub>COWBOY</sub><br><sub>Chant: <b>Ghost herd</b></sub></td>
   </tr>
 </table>
 
@@ -167,11 +169,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/tiger.gif" width="86" alt="Tiger walking"><br><b>Tiger</b><br><sub>TIGER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gorilla.gif" width="86" alt="Gorilla walking"><br><b>Gorilla</b><br><sub>GORILLA</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/flytrap.gif" width="86" alt="Venus flytrap walking"><br><b>Venus flytrap</b><br><sub>VENUSFALLE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/chameleon.gif" width="86" alt="Chameleon walking"><br><b>Chameleon</b><br><sub>CHAMAELEON</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stoneguard.gif" width="86" alt="Stone guard walking"><br><b>Stone guard</b><br><sub>STEINWACHE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/tiger.gif" width="86" alt="Tiger walking"><br><b>Tiger</b><br><sub>TIGER</sub><br><sub>Chant: <b>Tiger leap</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gorilla.gif" width="86" alt="Gorilla walking"><br><b>Gorilla</b><br><sub>GORILLA</sub><br><sub>Chant: <b>Drums</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/flytrap.gif" width="86" alt="Venus flytrap walking"><br><b>Venus flytrap</b><br><sub>VENUSFALLE</sub><br><sub>Chant: <b>Snap trap</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/chameleon.gif" width="86" alt="Chameleon walking"><br><b>Chameleon</b><br><sub>CHAMAELEON</sub><br><sub>Chant: <b>Colour rush</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stoneguard.gif" width="86" alt="Stone guard walking"><br><b>Stone guard</b><br><sub>STEINWACHE</sub><br><sub>Chant: <b>Temple curse</b></sub></td>
   </tr>
 </table>
 
@@ -179,11 +181,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gingerbread.gif" width="86" alt="Gingerbread man walking"><br><b>Gingerbread man</b><br><sub>LEBKUCHEN</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gummybear.gif" width="86" alt="Gummy bear walking"><br><b>Gummy bear</b><br><sub>GUMMIBAER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icecream.gif" width="86" alt="Ice cream cone walking"><br><b>Ice cream cone</b><br><sub>EISWAFFEL</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/donut.gif" width="86" alt="Donut walking"><br><b>Donut</b><br><sub>DONUT</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cottoncandy.gif" width="86" alt="Cotton candy walking"><br><b>Cotton candy</b><br><sub>ZUCKERWATTE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gingerbread.gif" width="86" alt="Gingerbread man walking"><br><b>Gingerbread man</b><br><sub>LEBKUCHEN</sub><br><sub>Chant: <b>Witch's house</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gummybear.gif" width="86" alt="Gummy bear walking"><br><b>Gummy bear</b><br><sub>GUMMIBAER</sub><br><sub>Chant: <b>Gummy parade</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icecream.gif" width="86" alt="Ice cream cone walking"><br><b>Ice cream cone</b><br><sub>EISWAFFEL</sub><br><sub>Chant: <b>Soft serve</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/donut.gif" width="86" alt="Donut walking"><br><b>Donut</b><br><sub>DONUT</sub><br><sub>Chant: <b>Donut rain</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cottoncandy.gif" width="86" alt="Cotton candy walking"><br><b>Cotton candy</b><br><sub>ZUCKERWATTE</sub><br><sub>Chant: <b>Sugar storm</b></sub></td>
   </tr>
 </table>
 
@@ -191,11 +193,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ringmaster.gif" width="86" alt="Ringmaster walking"><br><b>Ringmaster</b><br><sub>DIREKTOR</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/clown.gif" width="86" alt="Clown walking"><br><b>Clown</b><br><sub>CLOWN</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/strongman.gif" width="86" alt="Strongman walking"><br><b>Strongman</b><br><sub>KRAFTPROTZ</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lion.gif" width="86" alt="Lion walking"><br><b>Lion</b><br><sub>LOEWE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/popcorn.gif" width="86" alt="Popcorn walking"><br><b>Popcorn</b><br><sub>POPCORN</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ringmaster.gif" width="86" alt="Ringmaster walking"><br><b>Ringmaster</b><br><sub>DIREKTOR</sub><br><sub>Chant: <b>Showtime</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/clown.gif" width="86" alt="Clown walking"><br><b>Clown</b><br><sub>CLOWN</sub><br><sub>Chant: <b>Clown car</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/strongman.gif" width="86" alt="Strongman walking"><br><b>Strongman</b><br><sub>KRAFTPROTZ</sub><br><sub>Chant: <b>High striker</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lion.gif" width="86" alt="Lion walking"><br><b>Lion</b><br><sub>LOEWE</sub><br><sub>Chant: <b>Rings of fire</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/popcorn.gif" width="86" alt="Popcorn walking"><br><b>Popcorn</b><br><sub>POPCORN</sub><br><sub>Chant: <b>Popcorn avalanche</b></sub></td>
   </tr>
 </table>
 
@@ -203,11 +205,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ninja.gif" width="86" alt="Ninja walking"><br><b>Ninja</b><br><sub>NINJA</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/oni.gif" width="86" alt="Oni walking"><br><b>Oni</b><br><sub>ONI</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kitsune.gif" width="86" alt="Fox spirit walking"><br><b>Fox spirit</b><br><sub>FUCHSGEIST</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kappa.gif" width="86" alt="Kappa walking"><br><b>Kappa</b><br><sub>KAPPA</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lantern.gif" width="86" alt="Lantern ghost walking"><br><b>Lantern ghost</b><br><sub>LATERNE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ninja.gif" width="86" alt="Ninja walking"><br><b>Ninja</b><br><sub>NINJA</sub><br><sub>Chant: <b>Shadow clones</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/oni.gif" width="86" alt="Oni walking"><br><b>Oni</b><br><sub>ONI</sub><br><sub>Chant: <b>Hell gate</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kitsune.gif" width="86" alt="Fox spirit walking"><br><b>Fox spirit</b><br><sub>FUCHSGEIST</sub><br><sub>Chant: <b>Fox fire</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kappa.gif" width="86" alt="Kappa walking"><br><b>Kappa</b><br><sub>KAPPA</sub><br><sub>Chant: <b>River spirit</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lantern.gif" width="86" alt="Lantern ghost walking"><br><b>Lantern ghost</b><br><sub>LATERNE</sub><br><sub>Chant: <b>Lantern festival</b></sub></td>
   </tr>
 </table>
 
@@ -215,11 +217,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/medusa.gif" width="86" alt="Medusa walking"><br><b>Medusa</b><br><sub>MEDUSA</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/minotaur.gif" width="86" alt="Minotaur walking"><br><b>Minotaur</b><br><sub>MINOTAURUS</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/spartan.gif" width="86" alt="Spartan walking"><br><b>Spartan</b><br><sub>SPARTANER</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/zeus.gif" width="86" alt="Zeus walking"><br><b>Zeus</b><br><sub>ZEUS</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icarus.gif" width="86" alt="Icarus walking"><br><b>Icarus</b><br><sub>IKARUS</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/medusa.gif" width="86" alt="Medusa walking"><br><b>Medusa</b><br><sub>MEDUSA</sub><br><sub>Chant: <b>Snakes' nest</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/minotaur.gif" width="86" alt="Minotaur walking"><br><b>Minotaur</b><br><sub>MINOTAURUS</sub><br><sub>Chant: <b>Labyrinth</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/spartan.gif" width="86" alt="Spartan walking"><br><b>Spartan</b><br><sub>SPARTANER</sub><br><sub>Chant: <b>Phalanx</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/zeus.gif" width="86" alt="Zeus walking"><br><b>Zeus</b><br><sub>ZEUS</sub><br><sub>Chant: <b>Olympus</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icarus.gif" width="86" alt="Icarus walking"><br><b>Icarus</b><br><sub>IKARUS</sub><br><sub>Chant: <b>Flight to the sun</b></sub></td>
   </tr>
 </table>
 
@@ -227,11 +229,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mushroom.gif" width="86" alt="Mushroom walking"><br><b>Mushroom</b><br><sub>PILZ</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gnome.gif" width="86" alt="Garden gnome walking"><br><b>Garden gnome</b><br><sub>ZWERG</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bee.gif" width="86" alt="Bee walking"><br><b>Bee</b><br><sub>BIENE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/snail.gif" width="86" alt="Snail walking"><br><b>Snail</b><br><sub>SCHNECKE</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/scarecrow.gif" width="86" alt="Scarecrow walking"><br><b>Scarecrow</b><br><sub>SCHEUCHE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mushroom.gif" width="86" alt="Mushroom walking"><br><b>Mushroom</b><br><sub>PILZ</sub><br><sub>Chant: <b>Fairy ring</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gnome.gif" width="86" alt="Garden gnome walking"><br><b>Garden gnome</b><br><sub>ZWERG</sub><br><sub>Chant: <b>Gnome uprising</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bee.gif" width="86" alt="Bee walking"><br><b>Bee</b><br><sub>BIENE</sub><br><sub>Chant: <b>Honeycomb</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/snail.gif" width="86" alt="Snail walking"><br><b>Snail</b><br><sub>SCHNECKE</sub><br><sub>Chant: <b>Spiral</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/scarecrow.gif" width="86" alt="Scarecrow walking"><br><b>Scarecrow</b><br><sub>SCHEUCHE</sub><br><sub>Chant: <b>Cornfield</b></sub></td>
   </tr>
 </table>
 
@@ -239,11 +241,11 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <table align="center">
   <tr>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/caveman.gif" width="86" alt="Caveman walking"><br><b>Caveman</b><br><sub>STEINZEIT</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/trex.gif" width="86" alt="T-Rex walking"><br><b>T-Rex</b><br><sub>T REX</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/triceratops.gif" width="86" alt="Triceratops walking"><br><b>Triceratops</b><br><sub>TRICERATOPS</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stegosaurus.gif" width="86" alt="Stegosaurus walking"><br><b>Stegosaurus</b><br><sub>STEGO</sub></td>
-    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mammoth.gif" width="86" alt="Mammoth walking"><br><b>Mammoth</b><br><sub>MAMMUT</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/caveman.gif" width="86" alt="Caveman walking"><br><b>Caveman</b><br><sub>STEINZEIT</sub><br><sub>Chant: <b>Cave painting</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/trex.gif" width="86" alt="T-Rex walking"><br><b>T-Rex</b><br><sub>T REX</sub><br><sub>Chant: <b>Primeval hunter</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/triceratops.gif" width="86" alt="Triceratops walking"><br><b>Triceratops</b><br><sub>TRICERATOPS</sub><br><sub>Chant: <b>Stampede</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stegosaurus.gif" width="86" alt="Stegosaurus walking"><br><b>Stegosaurus</b><br><sub>STEGO</sub><br><sub>Chant: <b>Sun plates</b></sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mammoth.gif" width="86" alt="Mammoth walking"><br><b>Mammoth</b><br><sub>MAMMUT</sub><br><sub>Chant: <b>Ice age herd</b></sub></td>
   </tr>
 </table>
 
@@ -266,28 +268,33 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 Prefer to play without them? The host sets "Abilities" to "off" in the launcher (or starts the game with `-coop_no_abilities`), then the skins are looks only.
 
-### 36 chant effects
+### 86 chant effects
 
-Every skin of the five ability themes has its own chant effect. You get it together with the skin and can swap it under **CHANT**. The skins of the ten newest themes come with one of these effects. They only change the look: possessing a Slig works and takes exactly as long as in the original.
+Every themed skin has its own chant effect. You get it together with the skin and can swap it under **CHANT**. They only change the look: possessing a Slig works and takes exactly as long as in the original.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/witch.gif" width="100%" alt="Chant effect: Witch's cauldron"><br><b>Witch's cauldron</b> <sub>HEXENKESSEL</sub><br>The cauldron bubbles, a bottle bursts on the Slig and frogs hop out.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/santa.gif" width="100%" alt="Chant effect: Sleigh ride"><br><b>Sleigh ride</b> <sub>SCHLITTEN</sub><br>A sleigh of light flies through the hall and drops presents.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/kraken.gif" width="100%" alt="Chant effect: Kraken arms"><br><b>Kraken arms</b> <sub>FANGARME</sub><br>Tentacles burst from the floor and shake the Slig.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/dragon.gif" width="100%" alt="Chant effect: Dragon fire"><br><b>Dragon fire</b> <sub>DRACHENFEUER</sub><br>A dragon of embers winds through the air and breathes a wall of fire.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/flytrap.gif" width="100%" alt="Chant effect: Snap trap"><br><b>Snap trap</b> <sub>SCHNAPPFALLE</sub><br>Vines creep over the floor and a huge trap snaps shut on the Slig.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/oni.gif" width="100%" alt="Chant effect: Hell gate"><br><b>Hell gate</b> <sub>HOELLENTOR</sub><br>A torii goes up in flames and a demon club strikes three times.</td>
   </tr>
   <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/visitor.gif" width="100%" alt="Chant effect: Abduction"><br><b>Abduction</b> <sub>ENTFUEHRUNG</sub><br>A UFO pulls the Slig up in its green beam.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/trex.gif" width="100%" alt="Chant effect: Primeval hunter"><br><b>Primeval hunter</b> <sub>URZEITJAEGER</sub><br>Puddles tremble, then a huge skeleton stomps up and bites.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/kitsune.gif" width="100%" alt="Chant effect: Fox fire"><br><b>Fox fire</b> <sub>FUCHSFEUER</sub><br>Nine tails fan out, their flames fly and a fox head snaps shut.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/witch.gif" width="100%" alt="Chant effect: Witch's cauldron"><br><b>Witch's cauldron</b> <sub>HEXENKESSEL</sub><br>The cauldron bubbles, a bottle bursts on the Slig and frogs hop out.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/kraken.gif" width="100%" alt="Chant effect: Kraken arms"><br><b>Kraken arms</b> <sub>FANGARME</sub><br>Tentacles burst from the floor and shake the Slig.</td>
     <td align="center" valign="top" width="33%"><img src="docs/media/chant/arcade.gif" width="100%" alt="Chant effect: Pill hunt"><br><b>Pill hunt</b> <sub>PILLENJAGD</sub><br>A yellow muncher eats its way through the maze.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/scarab.gif" width="100%" alt="Chant effect: Sun ball"><br><b>Sun ball</b> <sub>SONNENKUGEL</sub><br>A beetle rolls a growing sun onto the Slig.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/birds.gif" width="100%" alt="Chant effect: Ghost birds"><br><b>Ghost birds</b> <sub>VOEGEL</sub><br>Birds of light swarm around Abe and dive at the Slig.</td>
   </tr>
 </table>
 
-<p align="center"><b><a href="docs/CHANTS.md">See all 36 chant effects</a></b></p>
+<p align="center"><b>See all 86: <a href="docs/CHANTS-NEW.md">the 50 newest</a> · <a href="docs/CHANTS.md">the first 36</a></b></p>
 
 <p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
 
-> The themes, their chant effects and the abilities are new since test build 13, the ten looks-only themes since test build 15. All of it has had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
+> The first five themes with their chant effects and abilities are new since test build 13, the ten themes from Space to Prehistory since test build 15, their chant effects and the Space abilities since test build 16. All of it has had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
 
 ---
 
