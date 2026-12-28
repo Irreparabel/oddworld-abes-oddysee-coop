@@ -2,15 +2,15 @@
 
 # Oddworld: Abe's Oddysee – Online Co-op
 
-**Two Abes. Two PCs. One adventure. And 12 new outfits.**
+**Two Abes. Two PCs. One adventure. 42 new outfits. 25 abilities.**
 
 A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.I.V.E.](https://github.com/AliveTeam/alive_reversing)
 
-### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#12-skins) · [Chant effects](#5-chant-effects) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
+### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Themes](#5-themes-30-skins-25-abilities) · [Classic skins](#12-classic-skins) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
 
-![Two players in two different screens](docs/media/abecoop.gif)
+![Two players side by side with skins and abilities from all five themes](docs/media/abecoop.gif)
 
-*Left and right: the two players' own windows. Each Abe is in a different screen of the same section.*
+*Left and right: the two players' own windows, recorded in the game and slightly brightened. Werewolf and Count Abe, ice king and reindeer, cannoneer and kraken, samurai and cyborg, Ra and scarab.*
 
 </div>
 
@@ -21,18 +21,127 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 
 ## Make your own Abe
 
-When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. Online, you see the other player's choice live, and the game starts once both are ready.
+When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. Most themed skins also bring their own **ability**. Online, you see the other player's choice live, and the game starts once both are ready.
 
 <p align="center">
-  <img src="docs/media/charakter-erstellung-v3.png" width="49%" alt="Character creation: Scrab hunter and RuptureFarms butcher, both with the ghost birds chant effect">
+  <img src="docs/media/charakter-erstellung-v4.png" width="49%" alt="Character creation: reindeer on the winter page and kraken">
   <img src="docs/media/namen-im-spiel-v2.png" width="49%" alt="Two differently coloured Abes with their names in the level">
 </p>
 
 <p align="center"><i>Left: character creation (in German). Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-### 12 skins
+### 5 themes, 30 skins, 25 abilities
 
-The classic Abe comes in 27 skin and pants colours. Or pick one of these under **FIGUR**:
+Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The first skin of each theme is looks only.
+
+#### 🎃 Halloween
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/pumpkin.gif" width="86" alt="Pumpkin walking"><br><b>Pumpkin</b><br><sub>KUERBIS</sub><br><sub><i>looks only</i></sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/vampire.gif" width="86" alt="Count Abe walking"><br><b>Count Abe</b><br><sub>GRAF ABE</sub><br><sub><b>Bat flight</b><br>Fly for 2 seconds</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/witch.gif" width="86" alt="Witch walking"><br><b>Witch</b><br><sub>HEXE</sub><br><sub><b>Frog potion</b><br>Turns a Slig into a frog</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/werewolf.gif" width="86" alt="Werewolf walking"><br><b>Werewolf</b><br><sub>WERWOLF</sub><br><sub><b>Wolf sprint</b><br>Sprint fast and jump far</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/ghost.gif" width="86" alt="Ghost walking"><br><b>Ghost</b><br><sub>GESPENST</sub><br><sub><b>Haunt</b><br>Walk through a wall</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/reaper.gif" width="86" alt="Reaper walking"><br><b>Reaper</b><br><sub>SENSENMANN</sub><br><sub><b>Second chance</b><br>Bring your dead partner back</sub></td>
+  </tr>
+</table>
+
+#### ❄️ Winter
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/frost.gif" width="86" alt="Frost walking"><br><b>Frost</b><br><sub>FROST</sub><br><sub><i>looks only</i></sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/snowman.gif" width="86" alt="Snowman walking"><br><b>Snowman</b><br><sub>SCHNEEMANN</sub><br><sub><b>Snow pile</b><br>Hide while standing still</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/santa.gif" width="86" alt="Santa walking"><br><b>Santa</b><br><sub>SANTA</sub><br><sub><b>Present</b><br>Distracts a Slig</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/reindeer.gif" width="86" alt="Reindeer walking"><br><b>Reindeer</b><br><sub>RENTIER</sub><br><sub><b>Red nose</b><br>Shows mines, but attracts Sligs</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/yeti.gif" width="86" alt="Yeti walking"><br><b>Yeti</b><br><sub>YETI</sub><br><sub><b>Ground stomp</b><br>Knocks enemies over</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/iceking.gif" width="86" alt="Ice king walking"><br><b>Ice king</b><br><sub>EISKOENIG</sub><br><sub><b>Ice bridge</b><br>A bridge for 6 seconds</sub></td>
+  </tr>
+</table>
+
+#### 🏴‍☠️ Pirates
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/pirate.gif" width="86" alt="Pirate walking"><br><b>Pirate</b><br><sub>PIRAT</sub><br><sub><i>looks only</i></sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/kraken.gif" width="86" alt="Kraken walking"><br><b>Kraken</b><br><sub>KRAKE</sub><br><sub><b>Tentacle</b><br>Pulls levers, rocks and your partner</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/shark.gif" width="86" alt="Shark walking"><br><b>Shark</b><br><sub>HAI</sub><br><sub><b>Dive</b><br>Swim under enemies</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/cannoneer.gif" width="86" alt="Cannoneer walking"><br><b>Cannoneer</b><br><sub>KANONIER</sub><br><sub><b>Partner cannon</b><br>Fires your crouching partner</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/parrot.gif" width="86" alt="Parrot walking"><br><b>Parrot</b><br><sub>PAPAGEI</sub><br><sub><b>Mimic</b><br>Sends Sligs away</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/neptune.gif" width="86" alt="Neptune walking"><br><b>Neptune</b><br><sub>NEPTUN</sub><br><sub><b>Tidal wave</b><br>Pushes everything away</sub></td>
+  </tr>
+</table>
+
+#### 🤖 Cyber
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/neon.gif" width="86" alt="Neon walking"><br><b>Neon</b><br><sub>NEON</sub><br><sub><i>looks only</i></sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/hacker.gif" width="86" alt="Hacker walking"><br><b>Hacker</b><br><sub>HACKER</sub><br><sub><b>Remote access</b><br>Opens doors, stops security orbs</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/robot.gif" width="86" alt="Robot walking"><br><b>Robot</b><br><sub>ROBOTER</sub><br><sub><b>Tin armour*</b><br>Survives one hit</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/cyborg.gif" width="86" alt="Cyborg walking"><br><b>Cyborg</b><br><sub>CYBORG</sub><br><sub><b>X-ray vision</b><br>Shows neighbouring screens</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/arcade.gif" width="86" alt="Arcade walking"><br><b>Arcade</b><br><sub>ARCADE</sub><br><sub><b>Extra life*</b><br>Carry on where you died</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/samurai.gif" width="86" alt="Samurai walking"><br><b>Samurai</b><br><sub>SAMURAI</sub><br><sub><b>Blade step</b><br>Dash through an enemy</sub></td>
+  </tr>
+</table>
+
+#### 🏺 Egypt
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/pharaoh.gif" width="86" alt="Pharaoh walking"><br><b>Pharaoh</b><br><sub>PHARAO</sub><br><sub><i>looks only</i></sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/anubis.gif" width="86" alt="Anubis walking"><br><b>Anubis</b><br><sub>ANUBIS</sub><br><sub><b>Death watch</b><br>Shows deadly spots</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/mummy.gif" width="86" alt="Mummy walking"><br><b>Mummy</b><br><sub>MUMIE</sub><br><sub><b>Bandage rope</b><br>Pulls your partner up</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/bastet.gif" width="86" alt="Bastet walking"><br><b>Bastet</b><br><sub>BASTET</sub><br><sub><b>Velvet paws*</b><br>Silent, no fall damage</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/scarab.gif" width="86" alt="Scarab walking"><br><b>Scarab</b><br><sub>SKARABAEUS</sub><br><sub><b>Ball rolling</b><br>The ball catches bullets</sub></td>
+    <td align="center" valign="top" width="16%"><img src="docs/media/skins/ra.gif" width="86" alt="Ra walking"><br><b>Ra</b><br><sub>RA</sub><br><sub><b>Sun gaze</b><br>Blinds Sligs for 4 seconds</sub></td>
+  </tr>
+</table>
+
+### Abilities in the game
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/rope.gif" width="100%" alt="Bandage rope"><br><b>Bandage rope</b><br>The mummy pulls the partner up.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/bridge.gif" width="100%" alt="Ice bridge"><br><b>Ice bridge</b><br>Both walk across. It melts after 6 seconds.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/frog.gif" width="100%" alt="Frog potion"><br><b>Frog potion</b><br>The Slig is a frog for a while.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/cannon.gif" width="100%" alt="Partner cannon"><br><b>Partner cannon</b><br>Your partner crouches, you fire.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/dive.gif" width="100%" alt="Dive"><br><b>Dive</b><br>Only the fin is showing.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/abilities/gift.gif" width="100%" alt="Present"><br><b>Present</b><br>A curious Slig unpacks it.</td>
+  </tr>
+</table>
+
+<p align="center"><i>Recorded in the game, slightly brightened. In-game text is in German.</i></p>
+
+Prefer to play without them? The host starts the game with `-coop_no_abilities`, then the skins are looks only.
+
+### 36 chant effects
+
+Every themed skin has its own chant effect. You get it together with the skin and can swap it under **CHANT**. They only change the look: possessing a Slig works and takes exactly as long as in the original.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/witch.gif" width="100%" alt="Chant effect: Witch's cauldron"><br><b>Witch's cauldron</b> <sub>HEXENKESSEL</sub><br>The cauldron bubbles, a bottle bursts on the Slig and frogs hop out.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/santa.gif" width="100%" alt="Chant effect: Sleigh ride"><br><b>Sleigh ride</b> <sub>SCHLITTEN</sub><br>A sleigh of light flies through the hall and drops presents.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/kraken.gif" width="100%" alt="Chant effect: Kraken arms"><br><b>Kraken arms</b> <sub>FANGARME</sub><br>Tentacles burst from the floor and shake the Slig.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/arcade.gif" width="100%" alt="Chant effect: Pill hunt"><br><b>Pill hunt</b> <sub>PILLENJAGD</sub><br>A yellow muncher eats its way through the maze.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/scarab.gif" width="100%" alt="Chant effect: Sun ball"><br><b>Sun ball</b> <sub>SONNENKUGEL</sub><br>A beetle rolls a growing sun onto the Slig.</td>
+    <td align="center" valign="top" width="33%"><img src="docs/media/chant/birds.gif" width="100%" alt="Chant effect: Ghost birds"><br><b>Ghost birds</b> <sub>VOEGEL</sub><br>Birds of light swarm around Abe and dive at the Slig.</td>
+  </tr>
+</table>
+
+<p align="center"><b><a href="docs/CHANTS.md">See all 36 chant effects</a></b></p>
+
+<p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
+
+### 12 classic skins
+
+The classic Abe comes in 27 skin and pants colours. Or pick one of these on the **KLASSIK** page of **FIGUR**:
 
 <table align="center">
   <tr>
@@ -54,26 +163,7 @@ The classic Abe comes in 27 skin and pants colours. Or pick one of these under *
   </tr>
 </table>
 
-### 5 chant effects
-
-Each player has their own, under **CHANT**. They only change the look: possessing a Slig works and takes exactly as long as in the original.
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/original.gif" width="100%" alt="Chant effect: Original"><br><b>Original</b> <sub>ORIGINAL</sub><br>The sparks you know.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/birds.gif" width="100%" alt="Chant effect: Ghost birds"><br><b>Ghost birds</b> <sub>VOEGEL</sub><br>Birds of light swarm around Abe and dive at the Slig.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/hands.gif" width="100%" alt="Chant effect: Ghost hands"><br><b>Ghost hands</b> <sub>HAENDE</sub><br>Mudokon hands rise from the ground and grab the Slig.</td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/sound.gif" width="100%" alt="Chant effect: Primal sound"><br><b>Primal sound</b> <sub>URKLANG</sub><br>Rock-art spirals that roll over to the Slig as sound waves.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/puppet.gif" width="100%" alt="Chant effect: Puppet"><br><b>Puppet</b> <sub>PUPPE</sub><br>Threads weave a control bar, then the Slig dances on it.</td>
-    <td align="center" valign="top" width="33%"><img src="docs/media/chant/shrykull.gif" width="100%" alt="Chant effect: Shrykull's wrath"><br><b>Shrykull's wrath</b> <sub>SHRYKULL</sub><br>It gets dark, the Shrykull appears and lightning strikes.</td>
-  </tr>
-</table>
-
-<p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
-
-> Skins and chant effects are new in test build 12 and have had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
+> The themes, their chant effects and the abilities are new in test build 13 and have had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
 
 ---
 
@@ -193,11 +283,15 @@ In-game prompts are currently in German.
 | Yes | **J** | **L3** |
 | No | **N** | **R3** |
 
+Your ability is on **F** or **L3**.
+
 ---
 
 ## Known issues
 - Sound can get stuck, for example after entering a secret area. Under investigation.
 - The levels were designed for one Abe. Puzzles may behave differently than you are used to.
+- Extra life does not help if both Abes die at the same time.
+- Rocks lying on an ice bridge stay in the air after it melts.
 - Mudokon groups and the newest restart and travel rules have hardly been tested in game.
 
 **Reporting a bug:** please open an [issue](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues) with the time it happened and `logs/myeasylog.log` from **both** players. The log may contain personal details such as IP addresses, so check it before uploading.
