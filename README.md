@@ -36,7 +36,7 @@ Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: th
 
 Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. Skins without an ability are looks only.
 
-#### 👣 Classic
+#### 👣 The Odd Bunch
 
 <table align="center">
   <tr>
