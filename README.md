@@ -137,10 +137,6 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
   </tr>
 </table>
 
-### Nine more themes, looks only
-
-Each of these 45 skins has its own chant effect, named below the skin. [See all of them in action](docs/CHANTS-NEW.md).
-
 #### 🏰 Middle Ages
 
 <table align="center">
