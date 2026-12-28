@@ -32,7 +32,7 @@ When you start a new game, each player gives their Abe a **name** and picks **co
 
 ### 92 skins, 30 abilities
 
-Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: the classic skins and 15 themes. Six of the themes have abilities, and every themed skin has its own chant effect.
+Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: the Odd Bunch and 15 themes. Six of the themes have abilities, and every themed skin has its own chant effect.
 
 Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. Skins without an ability are looks only.
 
