@@ -16,7 +16,7 @@ Spiel ueber der Figur.
 
 Im Netzwerkspiel bedient jeder nur seine Spalte; es geht los, wenn beide FERTIG sind. Beim Laden
 eines Spielstands kommt der Bildschirm nicht, es gilt die letzte Wahl (`abe_profil.txt` im
-Spielordner). Protokollversion 9: beide brauchen denselben Stand.
+Spielordner). Protokollversion 10: beide brauchen denselben Stand.
 
 Reiter CHANT: Effekt beim Chanten, je Spieler (ORIGINAL, VOEGEL, HAENDE, URKLANG, PUPPE, SHRYKULL). Nur
 Anzeige, die Simulation rechnet unveraendert (`CoopChant.cpp`, Zeichnung in `Netplay/ChantFx.hpp`). Ohne Slig
@@ -28,7 +28,7 @@ Datei bei einem Spieler, sieht der dort den normalen Abe; der Spielablauf bleibt
 
 ### Themen und Faehigkeiten
 
-Die Reiter FIGUR und CHANT haben Seiten: Klassik, Halloween, Winter, Piraten, Cyber, Aegypten. Jedes Thema hat
+Die Reiter FIGUR und CHANT beginnen mit denselben Seiten: Klassik, Halloween, Winter, Piraten, Cyber, Aegypten. Jedes dieser Themen hat
 sechs Figuren und sechs Chants; wer eine Themen-Figur waehlt, bekommt ihren Chant gleich dazu und kann ihn danach
 aendern. Die erste Figur jedes Themes (Kuerbis, Frost, Pirat, Neon, Pharao) ist nur Aussehen, die anderen fuenf
 haben je eine Faehigkeit. Ausloesen: **Taste F** oder **linken Stick druecken (L3)**.
@@ -65,6 +65,24 @@ Faehigkeiten veraendern das Spiel und laufen deshalb auf beiden Seiten in der Si
 `Netplay/Abilities.hpp`, Zeichnung in `Netplay/AbilityFx.hpp`). Die Figuren beider Spieler stehen dafuer in der
 Startnachricht des Hosts. Ohne Faehigkeiten spielen: der Host startet mit `-coop_no_abilities`, die Figuren sind
 dann nur Aussehen. Im lokalen Koop am selben PC wirken sie auch (dort ohne diesen Schalter).
+
+### Themen nur zum Anschauen
+
+Der Reiter FIGUR hat dahinter zehn weitere Seiten mit je fuenf Figuren. Sie haben keine Faehigkeit und bringen einen
+der vorhandenen Chants mit (`ChantOf` in `Netplay/AbeProfile.hpp`), der wie immer aenderbar bleibt.
+
+| Thema | Figuren |
+|---|---|
+| Weltraum | Astronaut, Besucher, Sterne, Zyklop, Rakete |
+| Mittelalter | Ritter, Hofnarr, Drache, Zauberer, Pestdoktor |
+| Wilder Westen | Sheriff, Bandit, Kaktus, Geier, Cowboy |
+| Dschungel | Tiger, Gorilla, Venusfalle, Chamaeleon, Steinwache |
+| Suessigkeiten | Lebkuchen, Gummibaer, Eiswaffel, Donut, Zuckerwatte |
+| Zirkus | Direktor, Clown, Kraftprotz, Loewe, Popcorn |
+| Japan | Ninja, Oni, Fuchsgeist, Kappa, Laterne |
+| Griechenland | Medusa, Minotaurus, Spartaner, Zeus, Ikarus |
+| Garten | Pilz, Zwerg, Biene, Schnecke, Scheuche |
+| Urzeit | Steinzeit, T Rex, Triceratops, Stego, Mammut |
 
 ## Netzwerkspiel: frei im selben Abschnitt (Standard)
 

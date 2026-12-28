@@ -13,7 +13,7 @@
 namespace Netplay {
 
 constexpr u32 kMagic = 0x43454241; // "ABEC"
-constexpr u16 kProtocolVersion = 9; // 9: Themes und Faehigkeiten (Figur wirkt auf die Simulation); 8: Chant-Effekt im Profil; 7: Figur im Profil; 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
+constexpr u16 kProtocolVersion = 10; // 10: 50 weitere Figuren; 9: Themes und Faehigkeiten (Figur wirkt auf die Simulation); 8: Chant-Effekt im Profil; 7: Figur im Profil; 6: Name und Farbe (Profile); 5: Spielstand laden (SaveChunk, loadSave in StartSession)
 // // 2: Sitzungscode (Challenge/Auth), Sitzungsnummer in Checksum/Desync; 3: freeRoam in StartSession;
                                     // 4: frei ist Standard, ein Host ohne Schalter schickt freeRoam=1 (-coop_leash: 0)
 

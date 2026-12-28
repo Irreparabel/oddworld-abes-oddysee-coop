@@ -18,9 +18,34 @@ constexpr s32 kThemeCount = 5;
 constexpr s32 kPerTheme = 6;
 constexpr s32 kClassicChants = 6;
 constexpr s32 kClassicFigures = 13;
-constexpr s32 kPageCount = 1 + kThemeCount;
+// Danach Themes nur mit Figuren, eine Seite je Theme. Sie haben keine Faehigkeit und bringen einen vorhandenen Effekt mit.
+constexpr s32 kLookThemeCount = 10;
+constexpr s32 kPerLookTheme = 5;
+constexpr s32 kFirstLookFigure = kClassicFigures + kThemeCount * kPerTheme;
+constexpr s32 kChantPages = 1 + kThemeCount;
+constexpr s32 kPageCount = kChantPages + kLookThemeCount; // Seiten der Figuren
 constexpr s32 kChantCount = kClassicChants + kThemeCount * kPerTheme;    // 0 = Funken des Originals, sonst Effekte aus ChantFx.hpp
-constexpr s32 kFigureCount = kClassicFigures + kThemeCount * kPerTheme;  // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
+constexpr s32 kFigureCount = kFirstLookFigure + kLookThemeCount * kPerLookTheme; // 0 = Abe (faerbbar), sonst Skins mit eigenen Farben (kFigures in CoopCreator.cpp)
+
+// Effekt, den eine Figur beim Auswaehlen mitbringt (danach aenderbar); klassische Figuren lassen ihn, wie er ist (-1).
+constexpr s32 ChantOf(s32 figure)
+{
+    constexpr u8 kLook[kLookThemeCount * kPerLookTheme] = {
+        34, 27, 15, 8, 21, // WELTRAUM
+        17, 4, 5, 8, 11, // MITTELALTER
+        31, 22, 3, 1, 10, // WILDER WESTEN
+        33, 2, 19, 15, 3, // DSCHUNGEL
+        14, 4, 13, 28, 16, // SUESSIGKEITEN
+        4, 21, 2, 33, 28, // ZIRKUS
+        29, 7, 10, 23, 6, // JAPAN
+        19, 5, 17, 30, 35, // GRIECHENLAND
+        8, 22, 1, 23, 6, // GARTEN
+        2, 5, 16, 3, 12, // URZEIT
+    };
+    return figure < kClassicFigures || figure >= kFigureCount ? -1
+         : figure < kFirstLookFigure                         ? kClassicChants + figure - kClassicFigures
+                                                             : kLook[figure - kFirstLookFigure];
+}
 
 struct Rgb
 {
@@ -317,24 +342,41 @@ struct CreatorPlayer
     // Erste Auswahl der Seite und dahinter
     s32 First() const
     {
-        return Named() && page > 0 ? Classic() + (page - 1) * kPerTheme : 0;
+        if (!Named() || page == 0)
+        {
+            return 0;
+        }
+        return page < kChantPages ? Classic() + (page - 1) * kPerTheme : kFirstLookFigure + (page - kChantPages) * kPerLookTheme;
     }
 
     s32 End() const
     {
-        return !Named() ? Options() : (page > 0 ? First() + kPerTheme : Classic());
+        if (!Named())
+        {
+            return Options();
+        }
+        return page == 0 ? Classic() : First() + (page < kChantPages ? kPerTheme : kPerLookTheme);
+    }
+
+    s32 Pages() const
+    {
+        return tab == CreatorTab::Chant ? kChantPages : kPageCount;
     }
 
     void SelectTab(CreatorTab next)
     {
         tab = next;
         cursor = Chosen();
-        page = !Named() || cursor < Classic() ? 0 : 1 + (cursor - Classic()) / kPerTheme;
+        page = 0;
+        while (Named() && cursor >= End() && page + 1 < Pages())
+        {
+            ++page;
+        }
     }
 
     void Turn(s32 step)
     {
-        page = (page + step + kPageCount) % kPageCount;
+        page = (page + step + Pages()) % Pages();
         cursor = Chosen() >= First() && Chosen() < End() ? Chosen() : First();
     }
 
@@ -452,9 +494,9 @@ struct Creator
         }
         p.Chosen() = static_cast<u8>(option);
         p.cursor = option;
-        if (p.tab == CreatorTab::Figure && option >= kClassicFigures) // bringt ihren Effekt mit, der bleibt aenderbar
+        if (p.tab == CreatorTab::Figure && ChantOf(option) >= 0)
         {
-            p.profile.chant = static_cast<u8>(kClassicChants + option - kClassicFigures);
+            p.profile.chant = static_cast<u8>(ChantOf(option));
         }
         p.ready = false;
     }

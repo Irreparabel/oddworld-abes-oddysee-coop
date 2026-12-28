@@ -223,6 +223,67 @@ constexpr Figure kFigures[Netplay::kFigureCount] = {
     {"BASTET", "skins/bastet.abeskin"},
     {"SKARABAEUS", "skins/skarabaeus.abeskin"},
     {"RA", "skins/ra.abeskin"},
+    // Themes ohne Faehigkeit, je kPerLookTheme Figuren
+    // WELTRAUM
+    {"ASTRONAUT", "skins/astronaut.abeskin"},
+    {"BESUCHER", "skins/besucher.abeskin"},
+    {"STERNE", "skins/sterne.abeskin"},
+    {"ZYKLOP", "skins/zyklop.abeskin"},
+    {"RAKETE", "skins/rakete.abeskin"},
+    // MITTELALTER
+    {"RITTER", "skins/ritter.abeskin"},
+    {"HOFNARR", "skins/hofnarr.abeskin"},
+    {"DRACHE", "skins/drache.abeskin"},
+    {"ZAUBERER", "skins/zauberer.abeskin"},
+    {"PESTDOKTOR", "skins/pestdoktor.abeskin"},
+    // WILDER WESTEN
+    {"SHERIFF", "skins/sheriff.abeskin"},
+    {"BANDIT", "skins/bandit.abeskin"},
+    {"KAKTUS", "skins/kaktus.abeskin"},
+    {"GEIER", "skins/geier.abeskin"},
+    {"COWBOY", "skins/cowboy.abeskin"},
+    // DSCHUNGEL
+    {"TIGER", "skins/tiger.abeskin"},
+    {"GORILLA", "skins/gorilla.abeskin"},
+    {"VENUSFALLE", "skins/venusfalle.abeskin"},
+    {"CHAMAELEON", "skins/chamaeleon.abeskin"},
+    {"STEINWACHE", "skins/steinwache.abeskin"},
+    // SUESSIGKEITEN
+    {"LEBKUCHEN", "skins/lebkuchen.abeskin"},
+    {"GUMMIBAER", "skins/gummibaer.abeskin"},
+    {"EISWAFFEL", "skins/eiswaffel.abeskin"},
+    {"DONUT", "skins/donut.abeskin"},
+    {"ZUCKERWATTE", "skins/zuckerwatte.abeskin"},
+    // ZIRKUS
+    {"DIREKTOR", "skins/direktor.abeskin"},
+    {"CLOWN", "skins/clown.abeskin"},
+    {"KRAFTPROTZ", "skins/kraftprotz.abeskin"},
+    {"LOEWE", "skins/loewe.abeskin"},
+    {"POPCORN", "skins/popcorn.abeskin"},
+    // JAPAN
+    {"NINJA", "skins/ninja.abeskin"},
+    {"ONI", "skins/oni.abeskin"},
+    {"FUCHSGEIST", "skins/fuchsgeist.abeskin"},
+    {"KAPPA", "skins/kappa.abeskin"},
+    {"LATERNE", "skins/laterne.abeskin"},
+    // GRIECHENLAND
+    {"MEDUSA", "skins/medusa.abeskin"},
+    {"MINOTAURUS", "skins/minotaurus.abeskin"},
+    {"SPARTANER", "skins/spartaner.abeskin"},
+    {"ZEUS", "skins/zeus.abeskin"},
+    {"IKARUS", "skins/ikarus.abeskin"},
+    // GARTEN
+    {"PILZ", "skins/pilz.abeskin"},
+    {"ZWERG", "skins/zwerg.abeskin"},
+    {"BIENE", "skins/biene.abeskin"},
+    {"SCHNECKE", "skins/schnecke.abeskin"},
+    {"SCHEUCHE", "skins/scheuche.abeskin"},
+    // URZEIT
+    {"STEINZEIT", "skins/steinzeit.abeskin"},
+    {"T REX", "skins/trex.abeskin"},
+    {"TRICERATOPS", "skins/triceratops.abeskin"},
+    {"STEGO", "skins/stego.abeskin"},
+    {"MAMMUT", "skins/mammut.abeskin"},
 };
 
 // Reihenfolge = AbeProfile::chant und Netplay::Chant::Painter::Draw
@@ -235,7 +296,9 @@ constexpr const char* kChants[Netplay::kChantCount] = {
     "HORUS", "WAAGE", "BANDAGEN", "KATZEN", "SONNENKUGEL", "FALKE"};
 static_assert(Netplay::kChantCount == Netplay::Chant::kEffects, "Namen und Effekte muessen zusammenpassen");
 
-constexpr const char* kPages[Netplay::kPageCount] = {"KLASSIK", "HALLOWEEN", "WINTER", "PIRATEN", "CYBER", "AEGYPTEN"};
+constexpr const char* kPages[Netplay::kPageCount] = {"KLASSIK", "HALLOWEEN", "WINTER", "PIRATEN", "CYBER", "AEGYPTEN",
+    "WELTRAUM", "MITTELALTER", "WILDER WESTEN", "DSCHUNGEL", "SUESSIGKEITEN",
+    "ZIRKUS", "JAPAN", "GRIECHENLAND", "GARTEN", "URZEIT"};
 
 // Skin-Datei der Figur, beim ersten Gebrauch geladen. Ohne Datei leer: dann bleibt es beim Original.
 const Netplay::AbeSkin& SkinOf(s32 figure)
@@ -630,7 +693,7 @@ void DrawScreen(Canvas& cv, const Assets& a, const Creator& c, s32 ms, const s32
         {
             const s32 left = x - L::kPageWidth / 2;
             cv.Blend(left, L::kPageY, L::kPageWidth, L::kPageHeight, {0x3a, 0x2a, 0x14}, 200);
-            Text(cv, a, kPages[p.page], x, L::kPageY + 2, gold, 0.6f);
+            Text(cv, a, std::string(kPages[p.page]) + "  " + std::to_string(p.page + 1) + " VON " + std::to_string(p.Pages()), x, L::kPageY + 2, gold, 0.6f);
             for (s32 dy = -5; dy <= 5; ++dy) // Pfeile
             {
                 const s32 w = 6 - (dy < 0 ? -dy : dy);

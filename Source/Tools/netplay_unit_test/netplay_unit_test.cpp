@@ -1075,8 +1075,8 @@ TEST(Protocol, UebrigeNachrichtenRundreise) {
     EXPECT_EQ(2, std::get<Netplay::Bye>(m).reason);
 }
 
-TEST(Protocol, ProtokollVersionNeunMitFiguren) {
-    EXPECT_EQ(9, Netplay::kProtocolVersion);
+TEST(Protocol, ProtokollVersionZehnMitFiguren) {
+    EXPECT_EQ(10, Netplay::kProtocolVersion);
 }
 
 TEST(Protocol, ChallengeUndAuthRundreise) {
@@ -2807,9 +2807,9 @@ void AlleKnoepfe(Netplay::Creator& c, int tab, int count, int classic, const u8&
     namespace L = Netplay::Layout;
     c.Click(312 + L::kTabX + tab * L::kTabStep, 310);
     int n = 0;
-    for (int page = 0; page < Netplay::kPageCount; ++page)
+    for (int page = 0; page < c.player[1].Pages(); ++page)
     {
-        const int end = page == 0 ? classic : n + Netplay::kPerTheme;
+        const int end = page == 0 ? classic : n + (page < Netplay::kChantPages ? Netplay::kPerTheme : Netplay::kPerLookTheme);
         for (int i = 0; n < end; ++n, ++i)
         {
             c.Click(312 + L::kFigureX + (i % 3) * L::kFigureStepX, L::kFigureY + (i / 3) * L::kFigureStepY);
@@ -2854,11 +2854,42 @@ TEST(Ersteller, BlaetternUndPassenderChant)
     c.Left();
     c.Confirm();
     EXPECT_EQ(Netplay::kFigureCount - 1, c.player[0].profile.figure);
-    EXPECT_EQ(Netplay::kChantCount - 1, c.player[0].profile.chant); // bringt ihren Effekt mit
+    EXPECT_EQ(Netplay::ChantOf(Netplay::kFigureCount - 1), c.player[0].profile.chant); // bringt ihren Effekt mit
     c.player[0].SelectTab(Netplay::CreatorTab::Skin);
     EXPECT_EQ(0, c.player[0].page);
     c.player[0].SelectTab(Netplay::CreatorTab::Figure); // schlaegt die Seite der gewaehlten Figur auf
     EXPECT_EQ(Netplay::kPageCount - 1, c.player[0].page);
+}
+
+TEST(Ersteller, FigurenBringenGueltigeChantsMit)
+{
+    EXPECT_EQ(-1, Netplay::ChantOf(0));
+    EXPECT_EQ(-1, Netplay::ChantOf(Netplay::kClassicFigures - 1));
+    EXPECT_EQ(Netplay::kClassicChants, Netplay::ChantOf(Netplay::kClassicFigures));
+    EXPECT_EQ(Netplay::kChantCount - 1, Netplay::ChantOf(Netplay::kFirstLookFigure - 1));
+    for (int f = Netplay::kFirstLookFigure; f < Netplay::kFigureCount; ++f)
+    {
+        EXPECT_GT(Netplay::ChantOf(f), 0) << f;
+        EXPECT_LT(Netplay::ChantOf(f), Netplay::kChantCount) << f;
+        EXPECT_EQ(Netplay::Ability::None, Netplay::AbilityOf(f)) << f; // nur Aussehen
+    }
+    EXPECT_EQ(-1, Netplay::ChantOf(Netplay::kFigureCount));
+}
+
+TEST(Ersteller, JedeFigurSchlaegtIhreSeiteAuf)
+{
+    for (int f = 0; f < Netplay::kFigureCount; ++f)
+    {
+        Netplay::CreatorPlayer p;
+        p.profile.figure = static_cast<u8>(f);
+        p.SelectTab(Netplay::CreatorTab::Figure);
+        EXPECT_GE(f, p.First());
+        EXPECT_LT(f, p.End());
+    }
+    Netplay::AbeProfile q;
+    ASSERT_TRUE(Netplay::ParseProfile("ABE\n0\n0\n92\n0\n", q));
+    EXPECT_EQ(92, q.figure);
+    EXPECT_FALSE(Netplay::ParseProfile("ABE\n0\n0\n93\n0\n", q));
 }
 
 TEST(Faehigkeit, JedeThemeFigurNachDerErstenHatIhreEigene)
@@ -2869,7 +2900,7 @@ TEST(Faehigkeit, JedeThemeFigurNachDerErstenHatIhreEigene)
         EXPECT_EQ(Ability::None, Netplay::AbilityOf(f));
     }
     int next = 1;
-    for (int f = Netplay::kClassicFigures; f < Netplay::kFigureCount; ++f)
+    for (int f = Netplay::kClassicFigures; f < Netplay::kFirstLookFigure; ++f)
     {
         if ((f - Netplay::kClassicFigures) % Netplay::kPerTheme == 0)
         {

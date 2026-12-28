@@ -2,13 +2,13 @@
 
 # Oddworld: Abe's Oddysee – Online Co-op
 
-**Two Abes. Two PCs. One adventure. 42 new outfits. 25 abilities.**
+**Two Abes. Two PCs. One adventure. 92 new outfits. 25 abilities.**
 
 A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.I.V.E.](https://github.com/AliveTeam/alive_reversing)
 
-### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#42-skins-25-abilities) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
+### [Download the test build](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases) · [Skins](#92-skins-25-abilities) · [All chant effects](docs/CHANTS.md) · [Report a bug](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/issues)
 
-![Two players side by side with skins and abilities from all five themes](docs/media/abecoop.gif)
+![Two players side by side with skins and abilities from the five ability themes](docs/media/abecoop.gif)
 
 *Left and right: the two players' own windows, recorded in the game and slightly brightened. Werewolf and Count Abe, ice king and reindeer, cannoneer and kraken, samurai and cyborg, Ra and scarab.*
 
@@ -21,20 +21,20 @@ A fan mod that adds two-player online co-op to *Abe's Oddysee*, built on [R.E.L.
 
 ## Make your own Abe
 
-When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. Most themed skins also bring their own **ability**. Online, you see the other player's choice live, and the game starts once both are ready.
+When you start a new game, each player gives their Abe a **name** and picks **colours**, a **skin** and a **chant effect**. 25 of the skins also bring their own **ability**. Online, you see the other player's choice live, and the game starts once both are ready.
 
 <p align="center">
-  <img src="docs/media/charakter-erstellung-v4.png" width="49%" alt="Character creation: reindeer on the winter page and kraken">
+  <img src="docs/media/charakter-erstellung-v5.png" width="49%" alt="Character creation: fox spirit on the Japan page and mammoth">
   <img src="docs/media/namen-im-spiel-v2.png" width="49%" alt="Two differently coloured Abes with their names in the level">
 </p>
 
 <p align="center"><i>Left: character creation (in German). Right: in the game, each name floats above its Abe in the chosen colour.</i></p>
 
-### 42 skins, 25 abilities
+### 92 skins, 25 abilities
 
-Pick your skin under **FIGUR**. The arrows there switch between the classic page and the five themes.
+Pick your skin under **FIGUR**. The arrows there switch between the 16 pages: the classic skins, five themes with abilities and ten themes that are looks only.
 
-Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The classic skins and the first skin of each theme are looks only.
+Press **F** or **L3** (click the left stick) to use your ability. Abilities marked with * work on their own. Most have a cooldown, a few have a limited number of uses per section. The classic skins, the first skin of each ability theme and the ten newest themes are looks only.
 
 #### 👣 Classic
 
@@ -125,6 +125,128 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
   </tr>
 </table>
 
+### Ten more themes, looks only
+
+#### 🚀 Space
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/astronaut.gif" width="86" alt="Astronaut walking"><br><b>Astronaut</b><br><sub>ASTRONAUT</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/visitor.gif" width="86" alt="Visitor walking"><br><b>Visitor</b><br><sub>BESUCHER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stars.gif" width="86" alt="Starry sky walking"><br><b>Starry sky</b><br><sub>STERNE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cyclops.gif" width="86" alt="Cyclops walking"><br><b>Cyclops</b><br><sub>ZYKLOP</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/rocket.gif" width="86" alt="Rocket walking"><br><b>Rocket</b><br><sub>RAKETE</sub></td>
+  </tr>
+</table>
+
+#### 🏰 Middle Ages
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/knight.gif" width="86" alt="Knight walking"><br><b>Knight</b><br><sub>RITTER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/jester.gif" width="86" alt="Jester walking"><br><b>Jester</b><br><sub>HOFNARR</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/dragon.gif" width="86" alt="Dragon walking"><br><b>Dragon</b><br><sub>DRACHE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/wizard.gif" width="86" alt="Wizard walking"><br><b>Wizard</b><br><sub>ZAUBERER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/plaguedoctor.gif" width="86" alt="Plague doctor walking"><br><b>Plague doctor</b><br><sub>PESTDOKTOR</sub></td>
+  </tr>
+</table>
+
+#### 🤠 Wild West
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/sheriff.gif" width="86" alt="Sheriff walking"><br><b>Sheriff</b><br><sub>SHERIFF</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bandit.gif" width="86" alt="Bandit walking"><br><b>Bandit</b><br><sub>BANDIT</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cactus.gif" width="86" alt="Cactus walking"><br><b>Cactus</b><br><sub>KAKTUS</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/vulture.gif" width="86" alt="Vulture walking"><br><b>Vulture</b><br><sub>GEIER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cowboy.gif" width="86" alt="Ghost cowboy walking"><br><b>Ghost cowboy</b><br><sub>COWBOY</sub></td>
+  </tr>
+</table>
+
+#### 🌴 Jungle
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/tiger.gif" width="86" alt="Tiger walking"><br><b>Tiger</b><br><sub>TIGER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gorilla.gif" width="86" alt="Gorilla walking"><br><b>Gorilla</b><br><sub>GORILLA</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/flytrap.gif" width="86" alt="Venus flytrap walking"><br><b>Venus flytrap</b><br><sub>VENUSFALLE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/chameleon.gif" width="86" alt="Chameleon walking"><br><b>Chameleon</b><br><sub>CHAMAELEON</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stoneguard.gif" width="86" alt="Stone guard walking"><br><b>Stone guard</b><br><sub>STEINWACHE</sub></td>
+  </tr>
+</table>
+
+#### 🍭 Candy
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gingerbread.gif" width="86" alt="Gingerbread man walking"><br><b>Gingerbread man</b><br><sub>LEBKUCHEN</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gummybear.gif" width="86" alt="Gummy bear walking"><br><b>Gummy bear</b><br><sub>GUMMIBAER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icecream.gif" width="86" alt="Ice cream cone walking"><br><b>Ice cream cone</b><br><sub>EISWAFFEL</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/donut.gif" width="86" alt="Donut walking"><br><b>Donut</b><br><sub>DONUT</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/cottoncandy.gif" width="86" alt="Cotton candy walking"><br><b>Cotton candy</b><br><sub>ZUCKERWATTE</sub></td>
+  </tr>
+</table>
+
+#### 🎪 Circus
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ringmaster.gif" width="86" alt="Ringmaster walking"><br><b>Ringmaster</b><br><sub>DIREKTOR</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/clown.gif" width="86" alt="Clown walking"><br><b>Clown</b><br><sub>CLOWN</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/strongman.gif" width="86" alt="Strongman walking"><br><b>Strongman</b><br><sub>KRAFTPROTZ</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lion.gif" width="86" alt="Lion walking"><br><b>Lion</b><br><sub>LOEWE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/popcorn.gif" width="86" alt="Popcorn walking"><br><b>Popcorn</b><br><sub>POPCORN</sub></td>
+  </tr>
+</table>
+
+#### ⛩️ Japanese legends
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/ninja.gif" width="86" alt="Ninja walking"><br><b>Ninja</b><br><sub>NINJA</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/oni.gif" width="86" alt="Oni walking"><br><b>Oni</b><br><sub>ONI</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kitsune.gif" width="86" alt="Fox spirit walking"><br><b>Fox spirit</b><br><sub>FUCHSGEIST</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/kappa.gif" width="86" alt="Kappa walking"><br><b>Kappa</b><br><sub>KAPPA</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/lantern.gif" width="86" alt="Lantern ghost walking"><br><b>Lantern ghost</b><br><sub>LATERNE</sub></td>
+  </tr>
+</table>
+
+#### 🏛️ Greek legends
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/medusa.gif" width="86" alt="Medusa walking"><br><b>Medusa</b><br><sub>MEDUSA</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/minotaur.gif" width="86" alt="Minotaur walking"><br><b>Minotaur</b><br><sub>MINOTAURUS</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/spartan.gif" width="86" alt="Spartan walking"><br><b>Spartan</b><br><sub>SPARTANER</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/zeus.gif" width="86" alt="Zeus walking"><br><b>Zeus</b><br><sub>ZEUS</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/icarus.gif" width="86" alt="Icarus walking"><br><b>Icarus</b><br><sub>IKARUS</sub></td>
+  </tr>
+</table>
+
+#### 🌻 Garden
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mushroom.gif" width="86" alt="Mushroom walking"><br><b>Mushroom</b><br><sub>PILZ</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/gnome.gif" width="86" alt="Garden gnome walking"><br><b>Garden gnome</b><br><sub>ZWERG</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/bee.gif" width="86" alt="Bee walking"><br><b>Bee</b><br><sub>BIENE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/snail.gif" width="86" alt="Snail walking"><br><b>Snail</b><br><sub>SCHNECKE</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/scarecrow.gif" width="86" alt="Scarecrow walking"><br><b>Scarecrow</b><br><sub>SCHEUCHE</sub></td>
+  </tr>
+</table>
+
+#### 🦖 Prehistory
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/caveman.gif" width="86" alt="Caveman walking"><br><b>Caveman</b><br><sub>STEINZEIT</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/trex.gif" width="86" alt="T-Rex walking"><br><b>T-Rex</b><br><sub>T REX</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/triceratops.gif" width="86" alt="Triceratops walking"><br><b>Triceratops</b><br><sub>TRICERATOPS</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/stegosaurus.gif" width="86" alt="Stegosaurus walking"><br><b>Stegosaurus</b><br><sub>STEGO</sub></td>
+    <td align="center" valign="top" width="20%"><img src="docs/media/skins/mammoth.gif" width="86" alt="Mammoth walking"><br><b>Mammoth</b><br><sub>MAMMUT</sub></td>
+  </tr>
+</table>
+
 ### Abilities in the game
 
 <table>
@@ -146,7 +268,7 @@ Prefer to play without them? The host sets "Abilities" to "off" in the launcher 
 
 ### 36 chant effects
 
-Every themed skin has its own chant effect. You get it together with the skin and can swap it under **CHANT**. They only change the look: possessing a Slig works and takes exactly as long as in the original.
+Every skin of the five ability themes has its own chant effect. You get it together with the skin and can swap it under **CHANT**. The skins of the ten newest themes come with one of these effects. They only change the look: possessing a Slig works and takes exactly as long as in the original.
 
 <table>
   <tr>
@@ -165,7 +287,7 @@ Every themed skin has its own chant effect. You get it together with the skin an
 
 <p align="center"><i>The chant pictures are previews at game speed. In the game the effects can look slightly different.</i></p>
 
-> The themes, their chant effects and the abilities are new in test build 13 and have had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
+> The themes, their chant effects and the abilities are new since test build 13, the ten looks-only themes since test build 15. All of it has had little in-game testing. The skin files are not part of this source repository; without them the game shows the normal Abe.
 
 ---
 
