@@ -142,7 +142,7 @@ Press **F** or **L3** (click the left stick) to use your ability. Abilities mark
 
 <p align="center"><i>Recorded in the game, slightly brightened. In-game text is in German.</i></p>
 
-Prefer to play without them? The host starts the game with `-coop_no_abilities`, then the skins are looks only.
+Prefer to play without them? The host sets "Abilities" to "off" in the launcher (or starts the game with `-coop_no_abilities`), then the skins are looks only.
 
 ### 36 chant effects
 
@@ -196,14 +196,14 @@ Every themed skin has its own chant effect. You get it together with the skin an
 1. **Download** the newest `OddworldCoop-testN.zip` from [Releases](https://github.com/Irreparabel/oddworld-abes-oddysee-coop/releases).
 2. **Unzip** all files into your installed *Abe's Oddysee* folder.
 3. **Start** `CoopLauncher.cmd`.
-4. **Connect** (the launcher is currently in German):
-   - **Host** (tab "Hosten"): enter a port (e.g. `7777`), click "Hosten" and send your IP, port and code to the other player.
-   - **Join** (tab "Beitreten"): enter those three values and click "Beitreten".
+4. **Connect** (the launcher is in English, German is available under "Options"):
+   - **Host**: enter a port (e.g. `7777`), click "Start" and send your IP, port and code to the other player.
+   - **Join**: enter those three values and click "Start".
 
 **Important**
 - Both players need **exactly the same build** and the same screen option.
 - The host needs **UDP port forwarding**, a VPN (e.g. Tailscale, ZeroTier) or their own server as a relay.
-- Windows only. To try it on your own, use the self-test button ("Selbsttest") in the launcher.
+- Windows only. To try it on your own, use "Self-test" in the launcher.
 
 ## How we host: through our own server
 
